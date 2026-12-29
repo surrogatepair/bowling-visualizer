@@ -3,7 +3,7 @@
  * the preset families of games that can be toggled into the input.
  */
 import { foldText, parseRolls, type NotationError } from "../../core/notation";
-import { PRESET_COLOR } from "../../styles/palette";
+import { PRESET_COLOR } from "../render/styles/palette";
 import { parseHexDigits } from "./hex_color";
 
 /** One game as entered by the user. */

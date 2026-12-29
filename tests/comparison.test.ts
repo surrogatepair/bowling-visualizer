@@ -9,7 +9,7 @@ import {
   togglePreset,
 } from "../src/presentation/app/comparison";
 import { formatRolls } from "../src/presentation/app/notation_text";
-import { PRESET_COLOR } from "../src/styles/palette";
+import { PRESET_COLOR } from "../src/presentation/render/styles/palette";
 
 describe("parseGameLine", () => {
   it("takes a trailing #rrggbb as the colour of the game", () => {

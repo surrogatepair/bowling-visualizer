@@ -4,7 +4,7 @@
  */
 import { APP_TITLE } from "../../presentation/presentation/labels";
 import { el, type ElementSpec } from "../../presentation/render/chart";
-import { cls, ids } from "../../styles/names";
+import * as page from "../../presentation/render/styles/page.css";
 import { createElement } from "../view/dom";
 
 /** Reads a value from local storage; unavailable storage reads as empty. */
@@ -32,14 +32,11 @@ export function preferredLanguages(): string[] {
   return languages;
 }
 
-/**
- * Value of the `data-bowling-*` attributes that mark what this build generated: the
- * stylesheet and the two rendered views.
- */
+/** Value of the `data-bowling-*` attributes that mark the two views this build rendered. */
 export const RENDERER_MARKER = "ts";
 
 /** Elements the app needs in `<head>`; existing ones with the same id are updated in place. */
-function headElements(css: string): { id: string | null; spec: ElementSpec }[] {
+function headElements(): { id: string | null; spec: ElementSpec }[] {
   return [
     { id: "bowling-charset", spec: el("meta", [["id", "bowling-charset"], ["charset", "UTF-8"]]) },
     {
@@ -47,19 +44,18 @@ function headElements(css: string): { id: string | null; spec: ElementSpec }[] {
       spec: el("meta", [["id", "bowling-viewport"], ["name", "viewport"], ["content", "width=device-width, initial-scale=1.0"]]),
     },
     { id: null, spec: el("link", [["rel", "icon"], ["href", "data:,"]]) },
-    { id: null, spec: el("style", [["data-bowling-style", RENDERER_MARKER]], [css]) },
   ];
 }
 
 /**
- * Prepares the document (language, title, head elements, stylesheet) and returns the
- * root element the shell is mounted into.
+ * Prepares the document (language, title, head elements) and returns the root element
+ * the shell is mounted into.
  */
-export function prepareDocument(css: string): HTMLElement {
+export function prepareDocument(): HTMLElement {
   const root = document.documentElement;
   root.setAttribute("lang", "en");
   document.title = APP_TITLE;
-  for (const { id, spec } of headElements(css)) {
+  for (const { id, spec } of headElements()) {
     const existing = id === null ? null : document.getElementById(id);
     if (existing) {
       for (const [name, value] of spec.attrs) {
@@ -70,8 +66,8 @@ export function prepareDocument(css: string): HTMLElement {
     }
   }
   const main = document.createElement("main");
-  main.setAttribute("id", ids.app);
-  main.setAttribute("class", cls.appShell);
+  main.setAttribute("id", "app");
+  main.setAttribute("class", page.app);
   document.body.appendChild(main);
   return main;
 }
@@ -92,7 +88,7 @@ export function replaceUrl(url: string): void {
 function copyWithSelection(text: string): boolean {
   const previous = document.activeElement;
   const buffer = document.createElement("textarea");
-  buffer.className = cls.clipboardBuffer;
+  buffer.className = page.clipboardBuffer;
   buffer.value = text;
   document.body.appendChild(buffer);
   buffer.focus();

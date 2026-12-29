@@ -29,6 +29,11 @@ export function el(
   return style ? { tag, attrs, children, style } : { tag, attrs, children };
 }
 
+/** A `class` attribute made of several names. */
+export function classes(...names: readonly string[]): string {
+  return names.join(" ");
+}
+
 /** A group element carrying only a class. */
 export function group(className: string, children: readonly ChildSpec[] = []): ElementSpec {
   return el("g", [["class", className]], children);

@@ -24,7 +24,14 @@ import { panelTooltipTargets } from "../../presentation/presentation/frame_panel
 import { buildPanelHighlights, coverSeries } from "../../presentation/presentation/frame_panel/highlight";
 import { GRAPH_SVG_HEIGHT, GRAPH_SVG_WIDTH, createGraphLayout } from "../../presentation/presentation/graph";
 import { buildGraphScene, computeGraphGeometry, type GraphGeometry } from "../../presentation/presentation/graph_scene";
-import { buildGraphHighlights, rootClass, type HighlightMode, type HighlightSeries } from "../../presentation/presentation/highlight";
+import {
+  HIGHLIGHTS_GROUP,
+  HIGHLIGHT_GROUP,
+  buildGraphHighlights,
+  rootClass,
+  type HighlightMode,
+  type HighlightSeries,
+} from "../../presentation/presentation/highlight";
 import {
   NOTATIONS,
   buildComparisonSheet,
@@ -35,9 +42,10 @@ import {
 } from "../../presentation/presentation/score_sheet";
 import { describeRoute, graphTooltipTargets } from "../../presentation/presentation/tooltip";
 import { el, type ElementSpec } from "../../presentation/render/chart";
-import { stylesheet } from "../../styles";
-import { cls, vars } from "../../styles/names";
-import { DEFAULT_SERIES_COLOR } from "../../styles/palette";
+import * as input from "../../presentation/render/styles/input.css";
+import * as page from "../../presentation/render/styles/page.css";
+import { DEFAULT_SERIES_COLOR } from "../../presentation/render/styles/palette";
+import * as views from "../../presentation/render/styles/views.css";
 import { createElement, replaceChildren, updateElement } from "../view/dom";
 import { VIEW_LAYOUTS, mountShell, type Shell, type ViewLayout } from "../view/shell";
 import { TooltipLayer } from "../view/tooltip";
@@ -120,7 +128,7 @@ export class Controller {
   private copyRequest = 0;
 
   constructor() {
-    const root = prepareDocument(stylesheet());
+    const root = prepareDocument();
     this.shell = mountShell(document, root);
 
     const initial = parseQuery(window.location.search, this.defaultColor);
@@ -311,7 +319,7 @@ export class Controller {
     const button = this.shell.copyButton;
     window.clearTimeout(this.copyTimer);
     button.textContent = copied === null ? COPY_LABEL.idle : copied ? COPY_LABEL.copied : COPY_LABEL.failed;
-    button.classList.toggle(cls.copied, copied === true);
+    button.classList.toggle(input.copied, copied === true);
     if (copied !== null) this.copyTimer = window.setTimeout(() => this.showCopyFeedback(null), COPY_FEEDBACK_MS);
   }
 
@@ -347,8 +355,8 @@ export class Controller {
     press(shell.notationButtons, this.notation);
     press(shell.layoutButtons, this.layout);
 
-    shell.views.classList.toggle(cls.isHorizontal, this.layout === "horizontal");
-    shell.input.classList.toggle(cls.isComparing, this.comparing);
+    shell.views.classList.toggle(views.horizontal, this.layout === "horizontal");
+    shell.input.classList.toggle(input.comparing, this.comparing);
     shell.sampleRow.toggleAttribute("hidden", this.comparing);
     shell.presetRow.toggleAttribute("hidden", !this.comparing);
     for (const preset of COMPARISON_PRESETS) {
@@ -398,13 +406,13 @@ export class Controller {
     const build = (marker: string, spec: ElementSpec): { slot: HTMLElement; tooltip: TooltipLayer } => {
       const slot = document.createElement("div");
       const wrap = document.createElement("div");
-      wrap.setAttribute("class", cls.responsiveSvgWrap);
+      wrap.setAttribute("class", views.svgWrap);
       wrap.setAttribute(marker, RENDERER_MARKER);
-      wrap.style.setProperty(vars.svgWidth, String(GRAPH_SVG_WIDTH));
-      wrap.style.setProperty(vars.svgHeight, String(GRAPH_SVG_HEIGHT));
+      wrap.style.setProperty(views.svgWidth, String(GRAPH_SVG_WIDTH));
+      wrap.style.setProperty(views.svgHeight, String(GRAPH_SVG_HEIGHT));
       const scene = createElement(document, spec) as SVGElement;
       const tooltip = document.createElement("div");
-      tooltip.setAttribute("class", cls.graphTooltip);
+      tooltip.setAttribute("class", views.tooltip);
       wrap.append(scene, tooltip);
       slot.appendChild(wrap);
       const [x = 0, y = 0, width = 0, height = 0] = (scene.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
@@ -413,7 +421,7 @@ export class Controller {
     const graphView = build("data-bowling-renderer", buildGraphScene(graphGeometry));
     const framesView = build("data-bowling-frame-renderer", buildFramesScene(framesGeometry));
     const graphRoutes = document.createElement("div");
-    graphRoutes.setAttribute("class", cls.visuallyHidden);
+    graphRoutes.setAttribute("class", page.visuallyHidden);
     graphView.slot.appendChild(graphRoutes);
     this.shell.graphHost.appendChild(graphView.slot);
     this.shell.framesHost.appendChild(framesView.slot);
@@ -424,8 +432,8 @@ export class Controller {
       framesGeometry,
       graphSlot: graphView.slot,
       framesSlot: framesView.slot,
-      graphHighlights: graphView.slot.querySelector(`g.${cls.highlights}`)!,
-      panelHighlights: Array.from(framesView.slot.querySelectorAll(`g.${cls.highlight}`)),
+      graphHighlights: graphView.slot.querySelector(`g.${HIGHLIGHTS_GROUP}`)!,
+      panelHighlights: Array.from(framesView.slot.querySelectorAll(`g.${HIGHLIGHT_GROUP}`)),
       graphTooltip: graphView.tooltip,
       framesTooltip: framesView.tooltip,
       graphRoutes,
@@ -451,12 +459,12 @@ export class Controller {
     // Traces are only drawn in the blended comparison style when there are several of them.
     const mode: HighlightMode = { comparison: entries.filter((entry) => entry.rolls.length > 0).length > 1 };
 
-    active.graphHighlights.setAttribute("class", rootClass(cls.highlights, mode));
+    active.graphHighlights.setAttribute("class", rootClass(HIGHLIGHTS_GROUP, mode));
     replaceChildren(document, active.graphHighlights, buildGraphHighlights(active.graphGeometry, series, mode));
     const coverages = series.map((item) => coverSeries(active.framesGeometry, item));
     const panels = buildPanelHighlights(active.framesGeometry, series, coverages, mode);
     active.panelHighlights.forEach((element, index) => {
-      element.setAttribute("class", rootClass(cls.highlight, mode));
+      element.setAttribute("class", rootClass(HIGHLIGHT_GROUP, mode));
       replaceChildren(document, element, panels[index]!);
     });
 

@@ -4,8 +4,9 @@
  */
 import type { FrameVisit, HighlightTrace } from "../../core/app/highlight";
 import { CATEGORY_ORDER, nodeCategory, type Category } from "../../core/scoring/graph/types";
-import { classes, cls, vars } from "../../styles/names";
-import { el, type ElementSpec } from "../render/chart";
+import { classes, el, type ElementSpec } from "../render/chart";
+import * as chart from "../render/styles/chart.css";
+import { seriesColor } from "../render/styles/theme.css";
 import { dotPath, formatNumber } from "./chart";
 import type { Point } from "./graph";
 import type { GraphGeometry } from "./graph_scene";
@@ -18,21 +19,27 @@ export interface HighlightSeries {
   readonly visits: readonly FrameVisit[];
 }
 
+/** Class of the group in the state graph that holds the highlights of all games. */
+export const HIGHLIGHTS_GROUP = "highlights";
+
+/** Class of a group that holds one highlight: a game on the state graph, or all games in a frame panel. */
+export const HIGHLIGHT_GROUP = "highlight";
+
 /** Class names that differ between single-game and comparison rendering. */
 export interface HighlightMode {
   readonly comparison: boolean;
 }
 
 export function rootClass(base: string, mode: HighlightMode): string {
-  return mode.comparison ? classes(base, cls.chartComparisonRoot) : base;
+  return mode.comparison ? classes(base, chart.comparisonRoot) : base;
 }
 
 export function colorGroupClass(mode: HighlightMode): string {
-  return mode.comparison ? classes(cls.highlightColorGroup, cls.chartComparisonColors) : cls.highlightColorGroup;
+  return mode.comparison ? classes("highlight-color-group", chart.comparisonColors) : "highlight-color-group";
 }
 
 export function seriesClass(base: string, mode: HighlightMode): string {
-  return mode.comparison ? classes(base, cls.chartComparisonSeries) : base;
+  return mode.comparison ? classes(base, chart.comparisonSeries) : base;
 }
 
 /** A polyline through the given points as one sub-path. */
@@ -45,7 +52,7 @@ export function polyline(points: readonly Point[]): string {
 }
 
 function highlightPath(className: string, d: string): ElementSpec {
-  return el("path", [["class", classes(cls.chartRoundStroke, className)], ["d", d]]);
+  return el("path", [["class", classes(chart.roundStroke, className)], ["d", d]]);
 }
 
 /** Points an edge of the trace passes through, including a virtual waypoint. */
@@ -90,12 +97,12 @@ function seriesGroup(geometry: GraphGeometry, series: HighlightSeries, mode: Hig
   // A light halo keeps a single trace legible on top of the graph; overlapping
   // comparison traces are blended instead and get none.
   const children: ElementSpec[] = [
-    highlightPath(classes(cls.chartHighlightLine, cls.chartHighlightHalo), mode.comparison ? "" : allLines),
-    highlightPath(classes(cls.chartHighlightDot, cls.chartHighlightHalo), mode.comparison ? "" : dotPath(allDots)),
+    highlightPath(classes(chart.highlightLine, chart.highlightHalo), mode.comparison ? "" : allLines),
+    highlightPath(classes(chart.highlightDot, chart.highlightHalo), mode.comparison ? "" : dotPath(allDots)),
   ];
-  for (const category of CATEGORY_ORDER) children.push(highlightPath(cls.chartHighlightLine, lines.get(category)!));
-  for (const category of CATEGORY_ORDER) children.push(highlightPath(cls.chartHighlightDot, dotPath(dots.get(category)!)));
-  return el("g", [["class", seriesClass(cls.highlight, mode)]], children, [[vars.seriesColor, series.color]]);
+  for (const category of CATEGORY_ORDER) children.push(highlightPath(chart.highlightLine, lines.get(category)!));
+  for (const category of CATEGORY_ORDER) children.push(highlightPath(chart.highlightDot, dotPath(dots.get(category)!)));
+  return el("g", [["class", seriesClass(HIGHLIGHT_GROUP, mode)]], children, [[seriesColor, series.color]]);
 }
 
 /** Children of the graph's `highlights` group: one group per colour, one child per game. */

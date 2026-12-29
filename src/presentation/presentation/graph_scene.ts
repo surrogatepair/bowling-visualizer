@@ -9,8 +9,9 @@ import {
   type Category,
   type ScoreGraph,
 } from "../../core/scoring/graph/types";
-import { categoryClass, classes, cls, nodeClasses, nodeShapeClass } from "../../styles/names";
-import { el, group, path, type ElementSpec } from "../render/chart";
+import { classes, el, group, path, type ElementSpec } from "../render/chart";
+import * as chart from "../render/styles/chart.css";
+import * as views from "../render/styles/views.css";
 import { dotPath, formatCount, formatNumber, formatPair, framePath, frameTicksPath, gridLinesPath, segmentPath } from "./chart";
 import {
   FRAME_COUNT,
@@ -26,7 +27,9 @@ import {
   type GraphLayout,
   type Point,
 } from "./graph";
+import { HIGHLIGHTS_GROUP } from "./highlight";
 import { CATEGORY_LEGEND, RULE_TITLE } from "./labels";
+import { nodeClasses, nodeSizeClass } from "./node_marker";
 
 /** Score distance between labelled grid lines and between tick marks. */
 const MAJOR_SCORE_STEP = 50;
@@ -99,7 +102,7 @@ function nodeMarkers(geometry: GraphGeometry): ElementSpec[] {
   for (const category of CATEGORY_ORDER) {
     const list = byCategory.get(category);
     if (!list) continue;
-    out.push(path(nodeClasses(cls.graphMarker, category), dotPath(list)));
+    out.push(path(nodeClasses(chart.graphMarker, category), dotPath(list)));
   }
   return out;
 }
@@ -117,10 +120,10 @@ function virtualNodeMarkers(geometry: GraphGeometry): ElementSpec[] {
     list.push(waypoint.point);
   }
   const out: ElementSpec[] = [];
-  for (const layer of [cls.chartGhost, cls.chartGhostInner]) {
+  for (const layer of [chart.ghost, chart.ghostInner]) {
     for (const category of CATEGORY_ORDER) {
       const list = byCategory.get(category);
-      if (list) out.push(path(classes(cls.chartRoundStroke, cls.graphMarker, layer, categoryClass[category]), dotPath(list)));
+      if (list) out.push(path(classes(chart.roundStroke, chart.graphMarker, layer, chart.category[category]), dotPath(list)));
     }
   }
   return out;
@@ -146,11 +149,11 @@ function gridLayer(layout: GraphLayout): ElementSpec {
   const left = layout.frameLeft(1);
   const right = layout.frameLeft(FRAME_COUNT) + layout.frameWidth(FRAME_COUNT);
   const halfFrame = layout.frameWidth(1) / 2;
-  return group(cls.gridLayer, [
-    path(cls.majorYGrid, gridLinesPath(0, PLOT_WIDTH, SCORE_BASELINE, MAJOR_SCORE_STEP * PIXELS_PER_POINT, MAX_SCORE / MAJOR_SCORE_STEP + 1)),
-    path(classes(cls.axis, cls.plotFrame, cls.chartAxis), framePath(0, 0, PLOT_WIDTH, PLOT_HEIGHT)),
+  return group("grid-layer", [
+    path(chart.majorGrid, gridLinesPath(0, PLOT_WIDTH, SCORE_BASELINE, MAJOR_SCORE_STEP * PIXELS_PER_POINT, MAX_SCORE / MAJOR_SCORE_STEP + 1)),
+    path(classes("axis", chart.plotFrame, "chart-axis"), framePath(0, 0, PLOT_WIDTH, PLOT_HEIGHT)),
     path(
-      classes(cls.axis, cls.plotFrameTicks, cls.chartAxis),
+      classes("axis", chart.plotFrameTicks, "chart-axis"),
       frameTicksPath({
         left: 0,
         top: 0,
@@ -161,7 +164,7 @@ function gridLayer(layout: GraphLayout): ElementSpec {
         length: TICK_LENGTH,
       }),
     ),
-    path(cls.frameBrackets, bracketsPath(layout)),
+    path(chart.frameBrackets, bracketsPath(layout)),
   ]);
 }
 
@@ -187,21 +190,21 @@ function textLayer(geometry: GraphGeometry): ElementSpec {
     if (!present.has(category)) continue;
     const y = LEGEND.firstY + LEGEND.rowHeight * legendRows.length;
     legendRows.push(
-      group(cls.row, [
-        el("circle", [["class", classes(cls.chartLegendMarker, nodeShapeClass(category), categoryClass[category])], ["cx", LEGEND.markerX], ["cy", y]]),
-        el("text", [["class", cls.chartLegendLabel], ["x", LEGEND.labelX], ["y", y + LEGEND.labelDrop]], [CATEGORY_LEGEND[category]]),
+      group("row", [
+        el("circle", [["class", classes(chart.legendMarker, nodeSizeClass(category), chart.category[category])], ["cx", LEGEND.markerX], ["cy", y]]),
+        el("text", [["class", chart.legendLabel], ["x", LEGEND.labelX], ["y", y + LEGEND.labelDrop]], [CATEGORY_LEGEND[category]]),
       ]),
     );
   }
 
-  return group(cls.textLayer, [
-    group(classes(cls.axis, cls.xAxisLabels), frameLabels),
-    yLabels(classes(cls.axis, cls.leftYLabels), -Y_LABEL_GAP),
-    yLabels(classes(cls.axis, cls.rightYLabels), PLOT_WIDTH + Y_LABEL_GAP),
-    group(cls.legends, legendRows),
-    el("text", [["class", cls.chartTitle], ["x", PLOT_WIDTH / 2], ["y", TITLE_Y]], [
+  return group("text-layer", [
+    group(classes("axis", chart.xLabels), frameLabels),
+    yLabels(classes("axis", chart.leftYLabels), -Y_LABEL_GAP),
+    yLabels(classes("axis", chart.rightYLabels), PLOT_WIDTH + Y_LABEL_GAP),
+    group("legends", legendRows),
+    el("text", [["class", chart.title], ["x", PLOT_WIDTH / 2], ["y", TITLE_Y]], [
       el("tspan", [], [`${RULE_TITLE[graph.rule]} scoring`]),
-      el("tspan", [["class", cls.chartTitleCount]], [` - ${formatCount(countRealNodes(graph))} nodes`]),
+      el("tspan", [["class", chart.titleCount]], [` - ${formatCount(countRealNodes(graph))} nodes`]),
     ]),
   ]);
 }
@@ -216,7 +219,7 @@ export function buildGraphScene(geometry: GraphGeometry): ElementSpec {
   return el(
     "svg",
     [
-      ["class", classes(cls.responsiveSvg, cls.responsiveSvgAbsolute, cls.responsiveSvgSurface)],
+      ["class", classes(views.svg, views.svgAbsolute, views.svgSurface)],
       ["viewBox", `${-GRAPH_MARGIN_LEFT} ${-GRAPH_MARGIN_TOP} ${GRAPH_SVG_WIDTH} ${GRAPH_SVG_HEIGHT}`],
       ["preserveAspectRatio", "xMidYMid meet"],
       ["role", "img"],
@@ -224,11 +227,11 @@ export function buildGraphScene(geometry: GraphGeometry): ElementSpec {
     ],
     [
       gridLayer(geometry.layout),
-      group(classes(cls.plot, cls.plotLayer), [
-        group(cls.edges, [path(classes(cls.edgeRibbons, cls.graphEdges), edgesPath(geometry))]),
-        group(cls.nodes, nodeMarkers(geometry)),
-        group(cls.virtualNodes, virtualNodeMarkers(geometry)),
-        group(cls.highlights),
+      group(classes("plot", "plot-layer"), [
+        group("edges", [path(classes("edge-ribbons", chart.graphEdges), edgesPath(geometry))]),
+        group("nodes", nodeMarkers(geometry)),
+        group("virtual-nodes", virtualNodeMarkers(geometry)),
+        group(HIGHLIGHTS_GROUP),
       ]),
       textLayer(geometry),
     ],
