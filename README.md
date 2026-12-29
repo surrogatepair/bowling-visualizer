@@ -91,8 +91,8 @@ Source layout:
 
 - `src/core`: notation parser, scoring rules, state graph
 - `src/presentation`: geometry, SVG scenes, score sheet, URL format
+- `src/presentation/render/styles`: styles, written with
+  [vanilla-extract](https://vanilla-extract.style/) and turned into CSS by the build
 - `src/web`: DOM and event handling
-- `src/styles`: the stylesheet as TypeScript, and the class names, ids and colours it
-  shares with the rest of the code
 
 Pushes to `main` are built and deployed to GitHub Pages by `.github/workflows/ci.yml`.

@@ -13,11 +13,36 @@ import { scoreGame } from "../src/core/scoring/frames";
 import { buildScoreTable } from "../src/presentation/presentation/score_sheet";
 import { describeRoute, graphTooltipTargets, type TooltipTarget } from "../src/presentation/presentation/tooltip";
 import type { ElementSpec } from "../src/presentation/render/chart";
+import * as chart from "../src/presentation/render/styles/chart.css";
+import * as views from "../src/presentation/render/styles/views.css";
+
+/** Generated class names, each with the style it comes from, such as `chart.nodeSize.end`. */
+const STYLE_NAMES = new Map<string, string>();
+for (const [module, styles] of Object.entries({ chart, views })) {
+  for (const [name, value] of Object.entries(styles)) {
+    if (typeof value === "string") STYLE_NAMES.set(value, `${module}.${name}`);
+    else for (const [variant, className] of Object.entries(value)) STYLE_NAMES.set(className, `${module}.${name}.${variant}`);
+  }
+}
+
+/**
+ * The scene with every generated class name replaced by the name of its style, so that
+ * a digest does not depend on how the classes happen to be named.
+ */
+function withStyleNames(scene: ElementSpec): ElementSpec {
+  return {
+    ...scene,
+    attrs: scene.attrs.map(([name, value]) =>
+      name === "class" ? [name, String(value).split(" ").map((token) => STYLE_NAMES.get(token) ?? token).join(" ")] : [name, value],
+    ),
+    children: scene.children.map((child) => (typeof child === "string" ? child : withStyleNames(child))),
+  };
+}
 
 /** 64-bit FNV-1a over the serialized scene, as hex. */
 function digest(scene: ElementSpec): string {
   let hash = 0xcbf29ce484222325n;
-  for (const char of JSON.stringify(scene)) {
+  for (const char of JSON.stringify(withStyleNames(scene))) {
     hash ^= BigInt(char.codePointAt(0)!);
     hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
   }
@@ -46,8 +71,8 @@ describe("number formatting", () => {
  */
 describe("static scenes", () => {
   it.each([
-    ["standard", "d825e984df1aa740", "e0fcdef8bc4287fa"],
-    ["current-frame", "e6e554035b033d72", "71d330fc68010332"],
+    ["standard", "74acc209d4246a56", "de3796f0bebf89f0"],
+    ["current-frame", "76d54c5a99d69034", "af7472043afa6b96"],
   ] as const)("%s scoring", (rule, graphDigest, framesDigest) => {
     expect([digest(buildGraphScene(graphGeometry(rule))), digest(buildFramesScene(computeFramesGeometry(rule)))]).toEqual([graphDigest, framesDigest]);
   });

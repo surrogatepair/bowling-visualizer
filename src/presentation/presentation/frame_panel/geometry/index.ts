@@ -3,10 +3,13 @@
  * kind of frame, each row closed by a summary panel when it has several entry states.
  */
 import { CATEGORY_ORDER, type Category, type ScoringRule } from "../../../../core/scoring/graph/types";
-import { categoryClass, classes, cls, nodeClasses, nodeShapeClass } from "../../../../styles/names";
-import { el, group, path, type ElementSpec } from "../../../render/chart";
+import { classes, el, group, path, type ElementSpec } from "../../../render/chart";
+import * as chart from "../../../render/styles/chart.css";
+import * as views from "../../../render/styles/views.css";
 import { dotPath, formatNumber, framePath, frameTicksPath, gridLinesPath, ribbonPath } from "../../chart";
 import { GRAPH_SVG_HEIGHT, GRAPH_SVG_WIDTH, type Point } from "../../graph";
+import { HIGHLIGHT_GROUP } from "../../highlight";
+import { nodeClasses, nodeSizeClass } from "../../node_marker";
 import { buildPanelModel, panelCaption, panelRows, type PanelModel, type PanelSpec } from "../model";
 import {
   PANEL_CONTENT_TOP,
@@ -138,10 +141,10 @@ function gridLayer(inset: number, baseline: number, xTicks: readonly number[], a
   const step = PANEL_SCORE_STEP * PANEL_PIXELS_PER_POINT;
   const yTicks: number[] = [];
   for (let y = baseline; y >= 0; y -= step) yTicks.push(y);
-  return group(cls.gridLayer, [
-    path(cls.majorYGrid, gridLinesPath(left, PLOT_BOX.width, baseline, step, yTicks.length)),
-    path(classes(cls.axis, cls.plotFrame, axisClass), framePath(left, top, PLOT_BOX.width, height)),
-    path(classes(cls.axis, cls.plotFrameTicks, axisClass), frameTicksPath({ left, top, width: PLOT_BOX.width, height, xTicks, yTicks, length: TICK_LENGTH })),
+  return group("grid-layer", [
+    path(chart.majorGrid, gridLinesPath(left, PLOT_BOX.width, baseline, step, yTicks.length)),
+    path(classes("axis", chart.plotFrame, axisClass), framePath(left, top, PLOT_BOX.width, height)),
+    path(classes("axis", chart.plotFrameTicks, axisClass), frameTicksPath({ left, top, width: PLOT_BOX.width, height, xTicks, yTicks, length: TICK_LENGTH })),
     extra,
   ]);
 }
@@ -152,12 +155,12 @@ function yAxisLabels(inset: number, baseline: number): ElementSpec {
   for (let y = baseline, score = 0; y >= 0; y -= step, score += PANEL_SCORE_STEP) {
     labels.push(el("text", [["x", -inset - Y_LABEL_GAP], ["y", y], ["dy", "0.32em"]], [String(score)]));
   }
-  return group(classes(cls.axis, cls.yAxisLabels), labels);
+  return group(classes("axis", chart.yLabels), labels);
 }
 
 function panelShell(origin: Point, inset: number, height: number, layers: readonly ElementSpec[]): ElementSpec {
-  return el("g", [["class", cls.framePanel], ["transform", `translate(${formatNumber(origin[0])}, ${formatNumber(origin[1])})`]], [
-    el("rect", [["class", cls.panelBackground], ["width", PANEL_WIDTH], ["height", height]]),
+  return el("g", [["class", "frame-panel"], ["transform", `translate(${formatNumber(origin[0])}, ${formatNumber(origin[1])})`]], [
+    el("rect", [["class", chart.panelBackground], ["width", PANEL_WIDTH], ["height", height]]),
     el("g", [["transform", `translate(${formatNumber(PLOT_BOX.left + inset)}, ${PANEL_CONTENT_TOP})`]], layers),
   ]);
 }
@@ -170,7 +173,7 @@ function entryPanelScene(panel: EntryPanelGeometry): ElementSpec {
   const edges = new OrderedGroups<string>();
   const drawnWaypoints = new Set<number>();
   for (const edge of model.edges) {
-    const key = classes(cls.edgeRibbons, cls.panelEdges, categoryClass[model.nodes[edge.to]!.category]);
+    const key = classes("edge-ribbons", chart.panelEdges, chart.category[model.nodes[edge.to]!.category]);
     const [x1, y1] = points[edge.from]!;
     const [x2, y2] = points[edge.to]!;
     if (edge.waypoint === null) {
@@ -187,34 +190,34 @@ function entryPanelScene(panel: EntryPanelGeometry): ElementSpec {
 
   const nodes = new OrderedGroups<Point>();
   for (const node of model.nodes) {
-    nodes.add(nodeClasses(cls.panelMarker, node.category), points[node.index]!);
+    nodes.add(nodeClasses(chart.panelMarker, node.category), points[node.index]!);
   }
 
   const virtual = new OrderedGroups<Point, Category>();
   for (const waypoint of model.waypoints) virtual.add(waypoint.category, waypoints[waypoint.index]!);
   const virtualPaths: ElementSpec[] = [];
-  for (const layer of [cls.chartGhost, cls.chartGhostInner]) {
+  for (const layer of [chart.ghost, chart.ghostInner]) {
     for (const [category, list] of virtual.entries()) {
-      virtualPaths.push(path(classes(cls.chartRoundStroke, cls.panelMarker, layer, categoryClass[category]), dotPath(list)));
+      virtualPaths.push(path(classes(chart.roundStroke, chart.panelMarker, layer, chart.category[category]), dotPath(list)));
     }
   }
 
   const columnNames = model.spec.tenth ? ["Start", "Roll 1", "Roll 2", "End"] : ["Start", "Roll 1", "End"];
   const bracketY = baseline + BELOW.bracket;
-  const bracket = path(cls.frameBracket, `M0,${bracketY}v${BELOW.bracketDepth}H${PANEL_SPAN}v-${BELOW.bracketDepth}`);
+  const bracket = path(chart.frameBracket, `M0,${bracketY}v${BELOW.bracketDepth}H${PANEL_SPAN}v-${BELOW.bracketDepth}`);
 
   return panelShell(panel.origin, layout.inset, layout.height, [
-    gridLayer(layout.inset, baseline, layout.columns, classes(cls.panelAxis, categoryClass[entryCategory]), bracket),
-    group(cls.plotLayer, [
-      group(cls.edges, [...edges.entries()].map(([className, parts]) => path(className, parts.join("")))),
-      group(cls.nodes, [...nodes.entries()].map(([className, list]) => path(className, dotPath(list)))),
-      group(cls.virtualNodes, virtualPaths),
-      group(cls.highlight),
+    gridLayer(layout.inset, baseline, layout.columns, classes(chart.panelAxis, chart.category[entryCategory]), bracket),
+    group("plot-layer", [
+      group("edges", [...edges.entries()].map(([className, parts]) => path(className, parts.join("")))),
+      group("nodes", [...nodes.entries()].map(([className, list]) => path(className, dotPath(list)))),
+      group("virtual-nodes", virtualPaths),
+      group(HIGHLIGHT_GROUP),
     ]),
-    group(cls.textLayer, [
+    group("text-layer", [
       yAxisLabels(layout.inset, baseline),
-      group(cls.xAxisLabels, layout.columns.map((x, i) => el("text", [["x", x], ["y", baseline + BELOW.columnLabels]], [columnNames[i]!]))),
-      el("text", [["class", cls.frameBracketLabel], ["x", PANEL_SPAN / 2], ["y", baseline + BELOW.caption]], [panelCaption(model.spec)]),
+      group(chart.xLabels, layout.columns.map((x, i) => el("text", [["x", x], ["y", baseline + BELOW.columnLabels]], [columnNames[i]!]))),
+      el("text", [["class", chart.bracketLabel], ["x", PANEL_SPAN / 2], ["y", baseline + BELOW.caption]], [panelCaption(model.spec)]),
     ]),
   ]);
 }
@@ -225,7 +228,7 @@ function mergedPanelScene(panel: MergedPanelGeometry, entryCategories: readonly 
 
   const markers = el("g", [], entryCategories.map((category, i) =>
     el("rect", [
-      ["class", classes(cls.panelEntryMarker, categoryClass[category])],
+      ["class", classes(chart.entryMarker, chart.category[category])],
       ["x", formatNumber(entryXs[i]! - ENTRY_MARKER.width / 2)],
       ["y", baseline + BELOW.entryMarker],
       ["width", formatNumber(ENTRY_MARKER.width)],
@@ -249,26 +252,26 @@ function mergedPanelScene(panel: MergedPanelGeometry, entryCategories: readonly 
 
   const sourcePaths = merged.sourceGroups.map((sourceGroup) =>
     path(
-      classes(cls.chartRoundStroke, cls.panelSourceNode, nodeShapeClass(sourceGroup.category), categoryClass[sourceGroup.category]),
+      classes(chart.roundStroke, chart.sourceNode, nodeSizeClass(sourceGroup.category), chart.category[sourceGroup.category]),
       dotPath(sourceGroup.members.map((index) => merged.sources[index]!.point)),
     ),
   );
   const outcomePaths = ordered.map((category) =>
-    path(nodeClasses(cls.panelMarker, category), dotPath(outcomeNodes.get(category)!)),
+    path(nodeClasses(chart.panelMarker, category), dotPath(outcomeNodes.get(category)!)),
   );
 
   const labelY = baseline + BELOW.mergedLabels;
   const entryCentre = (entryXs[0]! + entryXs[entryXs.length - 1]!) / 2;
   return panelShell(panel.origin, MERGED_INSET, panel.height, [
-    gridLayer(MERGED_INSET, baseline, [...entryXs, MERGED_OUTCOME_X], cls.chartAxis, markers),
-    group(cls.plotLayer, [
-      group(cls.edges, ordered.map((category) => path(classes(cls.edgeRibbons, cls.panelEdges, categoryClass[category]), edges.get(category)!.join("")))),
-      group(cls.nodes, [...sourcePaths, ...outcomePaths]),
-      group(cls.highlight),
+    gridLayer(MERGED_INSET, baseline, [...entryXs, MERGED_OUTCOME_X], "chart-axis", markers),
+    group("plot-layer", [
+      group("edges", ordered.map((category) => path(classes("edge-ribbons", chart.panelEdges, chart.category[category]), edges.get(category)!.join("")))),
+      group("nodes", [...sourcePaths, ...outcomePaths]),
+      group(HIGHLIGHT_GROUP),
     ]),
-    group(cls.textLayer, [
+    group("text-layer", [
       yAxisLabels(MERGED_INSET, baseline),
-      group(cls.xAxisLabels, [
+      group(chart.xLabels, [
         el("text", [["x", entryCentre], ["y", labelY]], ["Entry State"]),
         el("text", [["x", MERGED_OUTCOME_X], ["y", labelY]], ["Outcome"]),
       ]),
@@ -289,15 +292,15 @@ export function buildFramesScene(geometry: FramesGeometry): ElementSpec {
   return el(
     "svg",
     [
-      ["class", classes(cls.responsiveSvg, cls.responsiveSvgBlock, cls.responsiveSvgSurface)],
+      ["class", classes(views.svg, views.svgBlock, views.svgSurface)],
       ["viewBox", `0 0 ${GRAPH_SVG_WIDTH} ${GRAPH_SVG_HEIGHT}`],
       ["preserveAspectRatio", "xMidYMid meet"],
       ["role", "img"],
       ["aria-label", FRAMES_TITLE],
     ],
     [
-      el("text", [["class", cls.chartTitle], ["x", TITLE_POSITION[0]], ["y", TITLE_POSITION[1]]], [FRAMES_TITLE]),
-      group(cls.rowsBase, panels),
+      el("text", [["class", chart.title], ["x", TITLE_POSITION[0]], ["y", TITLE_POSITION[1]]], [FRAMES_TITLE]),
+      group("rows-base", panels),
     ],
   );
 }

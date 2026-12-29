@@ -11,7 +11,8 @@ import {
 } from "../../presentation/presentation/frame_panel/interaction";
 import type { Point } from "../../presentation/presentation/graph";
 import type { TooltipContent, TooltipTarget } from "../../presentation/presentation/tooltip";
-import { classes, cls, vars } from "../../styles/names";
+import { classes } from "../../presentation/render/chart";
+import * as views from "../../presentation/render/styles/views.css";
 
 
 /** View box of an SVG, to translate pointer positions into its coordinates. */
@@ -20,12 +21,12 @@ export type ViewBox = readonly [x: number, y: number, width: number, height: num
 function fillTooltip(tooltip: HTMLElement, content: TooltipContent): void {
   const document = tooltip.ownerDocument;
   const title = document.createElement("div");
-  title.setAttribute("class", cls.graphTooltipTitle);
+  title.setAttribute("class", views.tooltipTitle);
   title.textContent = content.title;
   const rows = content.rows.map(([label, value]) => {
     const row = document.createElement("div");
     const name = document.createElement("span");
-    name.setAttribute("class", cls.graphTooltipLabel);
+    name.setAttribute("class", views.tooltipLabel);
     name.textContent = `${label}:`;
     const text = document.createElement("span");
     text.textContent = ` ${value}`;
@@ -101,8 +102,8 @@ export class TooltipLayer {
       this.shown = index;
     }
     this.visible = true;
-    this.svg.setAttribute("class", classes(this.svgClass, cls.hasTooltipTarget));
-    this.tooltip.setAttribute("class", classes(cls.graphTooltip, cls.isVisible));
+    this.svg.setAttribute("class", classes(this.svgClass, views.tooltipTarget));
+    this.tooltip.setAttribute("class", classes(views.tooltip, views.tooltipVisible));
 
     const box = this.wrap.getBoundingClientRect();
     const [left, top] = placeTooltip(
@@ -111,12 +112,12 @@ export class TooltipLayer {
       box,
       TOOLTIP_MARGIN,
     );
-    this.tooltip.setAttribute("style", `${vars.tooltipLeft}: ${left}; ${vars.tooltipTop}: ${top};`);
+    this.tooltip.setAttribute("style", `${views.tooltipLeft}: ${left}; ${views.tooltipTop}: ${top};`);
   }
 
   private hide(): void {
     this.visible = false;
-    this.tooltip.setAttribute("class", cls.graphTooltip);
+    this.tooltip.setAttribute("class", views.tooltip);
     this.svg.setAttribute("class", this.svgClass);
   }
 }

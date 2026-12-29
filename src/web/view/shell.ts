@@ -7,8 +7,12 @@ import { COMPARISON_PRESETS } from "../../presentation/app/comparison";
 import { SAMPLES } from "../../presentation/app/samples";
 import { APP_TITLE, RULE_TITLE } from "../../presentation/presentation/labels";
 import { NOTATIONS, type Notation } from "../../presentation/presentation/score_sheet";
-import { el, type ElementSpec } from "../../presentation/render/chart";
-import { classes, cls, ids } from "../../styles/names";
+import { classes, el, type ElementSpec } from "../../presentation/render/chart";
+import * as input from "../../presentation/render/styles/input.css";
+import * as page from "../../presentation/render/styles/page.css";
+import * as sheet from "../../presentation/render/styles/score_sheet.css";
+import * as topbar from "../../presentation/render/styles/topbar.css";
+import * as views from "../../presentation/render/styles/views.css";
 import { createElement } from "./dom";
 
 export type ViewLayout = "vertical" | "horizontal";
@@ -24,6 +28,19 @@ const LAYOUT_BUTTONS: Record<ViewLayout, { glyph: string; title: string; label: 
   vertical: { glyph: "⬓", title: "Stack the overall and per-frame views vertically", label: "Stacked layout" },
   horizontal: { glyph: "◨", title: "Place the overall and per-frame views side by side", label: "Side-by-side layout" },
 };
+
+/** Ids of the elements that are looked up, or that other elements refer to. */
+const ID = {
+  rollsInput: "rolls-input",
+  copyLink: "copy-link",
+  status: "status",
+  views: "views",
+  graph: "graph",
+  frames: "frames",
+} as const;
+
+/** Class that tells the row of presets from the row of samples; both are sample rows. */
+const PRESET_ROW = "preset-row";
 
 /** Handles to the parts of the shell the controller works with. */
 export interface Shell {
@@ -52,38 +69,39 @@ function button(className: string, attrs: ReadonlyArray<readonly [string, string
 }
 
 function toggleGroup(caption: string, groupLabel: string, buttons: readonly ElementSpec[]): ElementSpec {
-  return el("div", [["class", cls.toggleGroup]], [
-    el("span", [["class", cls.toggleLabel], ["aria-hidden", "true"]], [caption]),
-    el("div", [["class", cls.segToggle], ["role", "group"], ["aria-label", groupLabel]], buttons),
+  return el("div", [["class", topbar.toggleGroup]], [
+    el("span", [["class", topbar.toggleLabel], ["aria-hidden", "true"]], [caption]),
+    el("div", [["class", topbar.segToggle], ["role", "group"], ["aria-label", groupLabel]], buttons),
   ]);
 }
 
 function shellSpec(): ElementSpec[] {
   const tabs = SCORING_RULES.map((rule) =>
-    button(cls.tab, [["data-view", rule], ["role", "tab"], ["aria-controls", ids.views], ["aria-selected", "false"], ["tabindex", "-1"]], `${RULE_TITLE[rule]} scoring`),
+    button(topbar.tab, [["data-view", rule], ["role", "tab"], ["aria-controls", ID.views], ["aria-selected", "false"], ["tabindex", "-1"]], `${RULE_TITLE[rule]} scoring`),
   );
   const notation = NOTATIONS.map((value) => {
     const info = NOTATION_BUTTONS[value];
-    return button(classes(cls.segButton, cls.segButtonText), [["data-notation", value], ["title", info.title], ["aria-label", info.label], ["aria-pressed", "false"], ["tabindex", "-1"]], info.glyph);
+    return button(classes(topbar.segButton, topbar.segButtonKind.text), [["data-notation", value], ["title", info.title], ["aria-label", info.label], ["aria-pressed", "false"], ["tabindex", "-1"]], info.glyph);
   });
   const layout = VIEW_LAYOUTS.map((value) => {
     const info = LAYOUT_BUTTONS[value];
-    return button(classes(cls.segButton, cls.segButtonIcon), [["data-layout", value], ["title", info.title], ["aria-label", info.label], ["aria-pressed", "false"], ["tabindex", "-1"]], info.glyph);
+    return button(classes(topbar.segButton, topbar.segButtonKind.icon), [["data-layout", value], ["title", info.title], ["aria-label", info.label], ["aria-pressed", "false"], ["tabindex", "-1"]], info.glyph);
   });
 
-  const header = el("header", [["class", cls.topbar]], [
-    el("h1", [["class", cls.visuallyHidden]], [APP_TITLE]),
-    el("div", [["class", cls.tabRow]], [
-      el("div", [["class", cls.tabs], ["role", "tablist"], ["aria-label", "Scoring rule"]], tabs),
-      el("div", [["class", cls.topbarToggles]], [
+  const header = el("header", [["class", topbar.topbar]], [
+    el("h1", [["class", page.visuallyHidden]], [APP_TITLE]),
+    el("div", [["class", topbar.tabRow]], [
+      el("div", [["class", topbar.tabs], ["role", "tablist"], ["aria-label", "Scoring rule"]], tabs),
+      el("div", [["class", topbar.toggles]], [
         toggleGroup("Notation", "Roll notation", notation),
         toggleGroup("Layout", "View layout", layout),
       ]),
     ]),
-    el("div", [["class", cls.inputRow]], [
-      el("div", [["class", cls.inputWrap]], [
+    el("div", [["class", input.inputRow]], [
+      el("div", [["class", input.inputWrap]], [
         el("textarea", [
-          ["id", ids.rollsInput],
+          ["id", ID.rollsInput],
+          ["class", input.rollsInput],
           ["wrap", "off"],
           ["spellcheck", "false"],
           ["autocomplete", "off"],
@@ -91,27 +109,27 @@ function shellSpec(): ElementSpec[] {
           ["placeholder", "Enter pins knocked down. e.g. X 5/ 9-"],
           ["aria-label", "Rolls"],
         ]),
-        button(cls.inputClear, [["title", "Clear"], ["aria-label", "Clear rolls"]], "×"),
+        button(input.clear, [["title", "Clear"], ["aria-label", "Clear rolls"]], "×"),
       ]),
-      button(cls.copyLink, [["id", ids.copyLink], ["title", "Copy the current URL"]], "Copy URL"),
+      button(input.copyLink, [["id", ID.copyLink], ["title", "Copy the current URL"]], "Copy URL"),
     ]),
-    el("div", [["class", cls.sampleRow]], [
-      ...SAMPLES.map((sample) => button(cls.sampleButton, [["data-sample", sample.id]], sample.label)),
-      button(classes(cls.sampleButton, cls.compareToggle), [["title", "Overlay multiple games; each input line is one game"]], "Compare"),
+    el("div", [["class", input.sampleRow]], [
+      ...SAMPLES.map((sample) => button(input.sampleButton, [["data-sample", sample.id]], sample.label)),
+      button(classes(input.sampleButton, input.compareToggle), [["title", "Overlay multiple games; each input line is one game"]], "Compare"),
     ]),
-    el("div", [["class", classes(cls.sampleRow, cls.presetRow)], ["hidden", ""]], [
-      ...COMPARISON_PRESETS.map((preset) => button(classes(cls.sampleButton, cls.presetChip), [["data-preset", preset.id], ["aria-pressed", "false"]], preset.label)),
-      button(classes(cls.sampleButton, cls.compareToggle), [["title", "Return to single-game input"]], "Exit comparison"),
+    el("div", [["class", classes(input.sampleRow, PRESET_ROW)], ["hidden", ""]], [
+      ...COMPARISON_PRESETS.map((preset) => button(classes(input.sampleButton, input.presetChip), [["data-preset", preset.id], ["aria-pressed", "false"]], preset.label)),
+      button(classes(input.sampleButton, input.compareToggle), [["title", "Return to single-game input"]], "Exit comparison"),
     ]),
-    el("div", [["class", cls.status], ["id", ids.status]]),
-    el("div", [["class", cls.visuallyHidden], ["aria-live", "polite"]]),
+    el("div", [["class", sheet.host], ["id", ID.status]]),
+    el("div", [["class", page.visuallyHidden], ["aria-live", "polite"]]),
   ]);
 
-  const views = el("div", [["class", cls.views], ["id", ids.views], ["role", "tabpanel"], ["aria-label", "Score state diagrams"]], [
-    el("div", [["id", ids.graph]]),
-    el("div", [["id", ids.frames]]),
+  const panel = el("div", [["class", views.views], ["id", ID.views], ["role", "tabpanel"], ["aria-label", "Score state diagrams"]], [
+    el("div", [["id", ID.graph], ["class", views.graphView]]),
+    el("div", [["id", ID.frames], ["class", views.framesView]]),
   ]);
-  return [header, views];
+  return [header, panel];
 }
 
 function indexButtons<K extends string>(root: ParentNode, attribute: string): Map<K, HTMLButtonElement> {
@@ -130,27 +148,26 @@ export function mountShell(doc: Document, root: HTMLElement): Shell {
     if (!found) throw new Error(`missing presentation binding: ${selector}`);
     return found;
   };
-  // The preset row is a sample row too; the plain one is the row that is not.
-  const presetRow = `.${cls.presetRow}`;
-  const sampleRow = `.${cls.sampleRow}:not(${presetRow})`;
+  const presetRow = `.${PRESET_ROW}`;
+  const sampleRow = `.${input.sampleRow}:not(${presetRow})`;
   return {
     root,
     tabs: indexButtons<ScoringRule>(root, "data-view"),
     notationButtons: indexButtons<Notation>(root, "data-notation"),
     layoutButtons: indexButtons<ViewLayout>(root, "data-layout"),
-    input: need<HTMLTextAreaElement>(`#${ids.rollsInput}`),
-    clearButton: need<HTMLButtonElement>(`.${cls.inputClear}`),
-    copyButton: need<HTMLButtonElement>(`#${ids.copyLink}`),
+    input: need<HTMLTextAreaElement>(`#${ID.rollsInput}`),
+    clearButton: need<HTMLButtonElement>(`.${input.clear}`),
+    copyButton: need<HTMLButtonElement>(`#${ID.copyLink}`),
     sampleRow: need<HTMLElement>(sampleRow),
     sampleButtons: indexButtons<string>(root, "data-sample"),
-    compareButton: need<HTMLButtonElement>(`${sampleRow} .${cls.compareToggle}`),
+    compareButton: need<HTMLButtonElement>(`${sampleRow} .${input.compareToggle}`),
     presetRow: need<HTMLElement>(presetRow),
     presetButtons: indexButtons<string>(root, "data-preset"),
-    exitCompareButton: need<HTMLButtonElement>(`${presetRow} .${cls.compareToggle}`),
-    status: need<HTMLElement>(`#${ids.status}`),
+    exitCompareButton: need<HTMLButtonElement>(`${presetRow} .${input.compareToggle}`),
+    status: need<HTMLElement>(`#${ID.status}`),
     liveRegion: need<HTMLElement>("[aria-live]"),
-    views: need<HTMLElement>(`#${ids.views}`),
-    graphHost: need<HTMLElement>(`#${ids.graph}`),
-    framesHost: need<HTMLElement>(`#${ids.frames}`),
+    views: need<HTMLElement>(`#${ID.views}`),
+    graphHost: need<HTMLElement>(`#${ID.graph}`),
+    framesHost: need<HTMLElement>(`#${ID.frames}`),
   };
 }
