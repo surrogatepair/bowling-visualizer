@@ -4,6 +4,7 @@
  */
 import { APP_TITLE } from "../../presentation/presentation/labels";
 import { el, type ElementSpec } from "../../presentation/render/chart";
+import { cls, ids } from "../../styles/names";
 import { createElement } from "../view/dom";
 
 /** Reads a value from local storage; unavailable storage reads as empty. */
@@ -29,13 +30,6 @@ export function preferredLanguages(): string[] {
   const languages = listed.filter((language): language is string => typeof language === "string");
   if (languages.length === 0 && typeof navigator.language === "string") languages.push(navigator.language);
   return languages;
-}
-
-/** Reads a custom property from the document's computed style. */
-export function rootProperty(name: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  if (value === "") throw new Error(`missing CSS property ${name}`);
-  return value;
 }
 
 /**
@@ -76,8 +70,8 @@ export function prepareDocument(css: string): HTMLElement {
     }
   }
   const main = document.createElement("main");
-  main.setAttribute("id", "app");
-  main.setAttribute("class", "app-shell");
+  main.setAttribute("id", ids.app);
+  main.setAttribute("class", cls.appShell);
   document.body.appendChild(main);
   return main;
 }
@@ -98,7 +92,7 @@ export function replaceUrl(url: string): void {
 function copyWithSelection(text: string): boolean {
   const previous = document.activeElement;
   const buffer = document.createElement("textarea");
-  buffer.className = "clipboard-buffer";
+  buffer.className = cls.clipboardBuffer;
   buffer.value = text;
   document.body.appendChild(buffer);
   buffer.focus();

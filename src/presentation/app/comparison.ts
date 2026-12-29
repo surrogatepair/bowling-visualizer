@@ -3,6 +3,7 @@
  * the preset families of games that can be toggled into the input.
  */
 import { foldText, parseRolls, type NotationError } from "../../core/notation";
+import { PRESET_COLOR } from "../../styles/palette";
 import { parseHexDigits } from "./hex_color";
 
 /** One game as entered by the user. */
@@ -79,33 +80,10 @@ export function resumeComparison(previous: string, single: string): string {
   return `${previous.replace(/\n+$/, "")}\n${trim(single)}`;
 }
 
-/** CSS custom properties that hold the preset colours. */
-export type PresetColor =
-  | "--preset-spare-start"
-  | "--preset-strike-start"
-  | "--preset-perfect"
-  | "--preset-all-spare"
-  | "--preset-all-open"
-  | "--preset-tap-band"
-  | "--preset-tap-first"
-  | "--preset-tap-tenth"
-  | "--preset-tap-299";
-
-export const PRESET_COLORS: readonly PresetColor[] = [
-  "--preset-spare-start",
-  "--preset-strike-start",
-  "--preset-perfect",
-  "--preset-all-spare",
-  "--preset-all-open",
-  "--preset-tap-band",
-  "--preset-tap-first",
-  "--preset-tap-tenth",
-  "--preset-tap-299",
-];
-
 export interface PresetGame {
   readonly notation: string;
-  readonly color: PresetColor;
+  /** Colour the game is added with, as `#rrggbb`. */
+  readonly color: string;
 }
 
 export interface ComparisonPreset {
@@ -135,15 +113,15 @@ function tapGames(tap: string): PresetGame[] {
   const games: PresetGame[] = [];
   for (let frame = 1; frame <= 9; frame++) {
     const frames = Array.from({ length: 9 }, (_, i) => (i + 1 === frame ? tap : "X"));
-    let color: PresetColor = "--preset-tap-band";
-    if (frame === 1) color = "--preset-tap-first";
-    else if (frame === 2) color = "--preset-spare-start";
+    let color: string = PRESET_COLOR.tapBand;
+    if (frame === 1) color = PRESET_COLOR.tapFirst;
+    else if (frame === 2) color = PRESET_COLOR.spareStart;
     games.push({ notation: `${frames.join(" ")} XXX`, color });
   }
   // A spare on the first two balls of the tenth earns one more ball; an open tenth does not.
   const firstBall = tap.endsWith("/") ? `${tap}X` : tap;
-  games.push({ notation: `${NINE_STRIKES} ${firstBall}`, color: "--preset-tap-band" });
-  games.push({ notation: `${NINE_STRIKES} X${tap}`, color: "--preset-tap-tenth" });
+  games.push({ notation: `${NINE_STRIKES} ${firstBall}`, color: PRESET_COLOR.tapBand });
+  games.push({ notation: `${NINE_STRIKES} X${tap}`, color: PRESET_COLOR.tapTenth });
   return games;
 }
 
@@ -154,7 +132,7 @@ function dutchGames(strikeFirst: boolean): PresetGame[] {
     const notation = strikeFirst
       ? `X ${spare} X ${spare} X ${spare} X ${spare} X ${spare}X`
       : `${spare} X ${spare} X ${spare} X ${spare} X ${spare} X${spare}`;
-    games.push({ notation, color: strikeFirst ? "--preset-strike-start" : "--preset-spare-start" });
+    games.push({ notation, color: strikeFirst ? PRESET_COLOR.strikeStart : PRESET_COLOR.spareStart });
   }
   return games;
 }
@@ -163,7 +141,7 @@ function allSpareGames(): PresetGame[] {
   const games: PresetGame[] = [];
   for (let pins = 0; pins <= 9; pins++) {
     const spare = `${pinsText(pins)}/`;
-    games.push({ notation: `${repeatFrames(spare, 9)} ${spare}${pinsText(pins)}`, color: "--preset-all-spare" });
+    games.push({ notation: `${repeatFrames(spare, 9)} ${spare}${pinsText(pins)}`, color: PRESET_COLOR.allSpare });
   }
   return games;
 }
@@ -171,12 +149,12 @@ function allSpareGames(): PresetGame[] {
 function allOpenGames(): PresetGame[] {
   const frames = ["--"];
   for (let pins = 1; pins <= 9; pins++) frames.push(`-${pins}`, `${pins}-`);
-  return frames.map((frame) => ({ notation: repeatFrames(frame, 10), color: "--preset-all-open" as const }));
+  return frames.map((frame) => ({ notation: repeatFrames(frame, 10), color: PRESET_COLOR.allOpen }));
 }
 
 export const COMPARISON_PRESETS: readonly ComparisonPreset[] = [
-  { id: "perfect", label: "Perfect 300", games: [{ notation: `${NINE_STRIKES} XXX`, color: "--preset-perfect" }], companions: [] },
-  { id: "tap-299", label: "Tap 299", games: [{ notation: `${NINE_STRIKES} XX9`, color: "--preset-tap-299" }], companions: [] },
+  { id: "perfect", label: "Perfect 300", games: [{ notation: `${NINE_STRIKES} XXX`, color: PRESET_COLOR.perfect }], companions: [] },
+  { id: "tap-299", label: "Tap 299", games: [{ notation: `${NINE_STRIKES} XX9`, color: PRESET_COLOR.tap299 }], companions: [] },
   { id: "tap-save", label: "Tap Save", games: tapGames("9/"), companions: ["tap-299", "perfect"] },
   { id: "tap-miss", label: "Tap Miss", games: tapGames("9-"), companions: ["tap-299", "perfect"] },
   { id: "dutch-spare", label: "Dutch Spare", games: dutchGames(false), companions: ["dutch-strike"] },
@@ -188,9 +166,6 @@ export const COMPARISON_PRESETS: readonly ComparisonPreset[] = [
 export function findPreset(id: string): ComparisonPreset | undefined {
   return COMPARISON_PRESETS.find((preset) => preset.id === id);
 }
-
-/** Resolves preset colour names to actual colours. */
-export type PresetPalette = (name: PresetColor) => string;
 
 /** The pin counts of a preset's own games. */
 function presetRolls(preset: ComparisonPreset): string[] {
@@ -215,7 +190,7 @@ export function isPresetActive(preset: ComparisonPreset, entries: readonly GameE
  * inactive one is added together with its companions, skipping games that are
  * already entered.
  */
-export function togglePreset(preset: ComparisonPreset, text: string, palette: PresetPalette): string {
+export function togglePreset(preset: ComparisonPreset, text: string): string {
   // The input is rewritten from its games: one trimmed line each, nothing else.
   const lines: string[] = [];
   const keys: string[] = [];
@@ -238,7 +213,7 @@ export function togglePreset(preset: ComparisonPreset, text: string, palette: Pr
       const key = rollsKey(parseGameLine(game.notation));
       if (present.has(key)) continue;
       present.add(key);
-      lines.push(`${game.notation} ${palette(game.color)}`);
+      lines.push(`${game.notation} ${game.color}`);
     }
   }
   return lines.join("\n");

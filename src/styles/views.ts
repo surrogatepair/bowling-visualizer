@@ -1,4 +1,8 @@
-.score-sheet {
+import { css } from "./css";
+import { cls, ids, vars } from "./names";
+
+export const viewsCss = css`
+.${cls.scoreSheet} {
   display: block;
   width: 100%;
   max-width: var(--score-sheet-max-width);
@@ -8,45 +12,45 @@
   transition: opacity 0.15s ease;
 }
 
-.views {
+.${cls.views} {
   display: flex;
   flex-direction: column;
 }
 
-.views.is-horizontal {
+.${cls.views}.${cls.isHorizontal} {
   flex-direction: row;
   align-items: flex-start;
   column-gap: calc(100% * var(--views-gap-units) / (var(--app-width-units) * 2 + var(--views-gap-units)));
 }
 
-.views.is-horizontal > #graph, .views.is-horizontal > #frames {
+.${cls.views}.${cls.isHorizontal} > #${ids.graph}, .${cls.views}.${cls.isHorizontal} > #${ids.frames} {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.views.is-horizontal > #frames {
+.${cls.views}.${cls.isHorizontal} > #${ids.frames} {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
 
-#frames {
+#${ids.frames} {
   margin-top: calc(100% * var(--views-gap-units) / var(--app-width-units));
   padding-top: 0;
 }
 
-.axis text {
+.${cls.axis} text {
   fill: var(--ink);
 }
 
-.axis path {
+.${cls.axis} path {
   stroke: var(--ink);
 }
 
-.graph-tooltip {
+.${cls.graphTooltip} {
   position: absolute;
-  left: calc(var(--tooltip-left, 0) * 1px);
-  top: calc(var(--tooltip-top, 0) * 1px);
+  left: calc(var(${vars.tooltipLeft}, 0) * 1px);
+  top: calc(var(${vars.tooltipTop}, 0) * 1px);
   pointer-events: none;
   visibility: hidden;
   z-index: 10;
@@ -62,339 +66,340 @@
   font-variant-numeric: initial;
 }
 
-.has-tooltip-target {
+.${cls.hasTooltipTarget} {
   cursor: pointer;
 }
 
-.graph-tooltip.is-visible {
+.${cls.graphTooltip}.${cls.isVisible} {
   visibility: visible;
 }
 
-.clipboard-buffer {
+.${cls.clipboardBuffer} {
   position: fixed;
   opacity: 0;
 }
 
-.graph-tooltip-title {
+.${cls.graphTooltipTitle} {
   margin-bottom: var(--graph-tooltip-title-margin-bottom);
   font-weight: var(--graph-tooltip-title-font-weight);
 }
 
-.graph-tooltip-label {
+.${cls.graphTooltipLabel} {
   opacity: var(--graph-tooltip-label-opacity);
 }
 
-.responsive-svg-wrap {
+.${cls.responsiveSvgWrap} {
   position: relative;
   container-type: inline-size;
   width: 100%;
   max-width: 100%;
   margin-inline: auto;
-  aspect-ratio: var(--svg-width) / var(--svg-height);
+  aspect-ratio: var(${vars.svgWidth}) / var(${vars.svgHeight});
 }
 
-.responsive-svg {
+.${cls.responsiveSvg} {
   width: 100%;
   height: 100%;
 }
 
-.responsive-svg-absolute {
+.${cls.responsiveSvgAbsolute} {
   position: absolute;
   inset: 0;
 }
 
-.responsive-svg-block {
+.${cls.responsiveSvgBlock} {
   display: block;
 }
 
-.responsive-svg-surface {
+.${cls.responsiveSvgSurface} {
   background: var(--surface);
 }
 
-.score-sheet-empty {
+.${cls.scoreSheetEmpty} {
   opacity: var(--score-sheet-empty-opacity);
 }
 
-.score-scene-root .content-layer {
+.${cls.scoreSceneRoot} .${cls.contentLayer} {
   font-family: inherit;
   text-anchor: middle;
 }
 
-.score-scene-root .roll-values,
-.score-text {
+.${cls.scoreSceneRoot} .${cls.rollValues},
+.${cls.scoreText} {
   fill: var(--ink);
 }
 
-.score-text {
+.${cls.scoreText} {
   font-size: var(--score-text-font-size);
   font-weight: var(--score-text-font-weight);
   dominant-baseline: central;
 }
 
-.score-text--frame-label {
+.${cls.scoreTextFrameLabel} {
   fill: var(--ink-subtle);
 }
 
-.score-text--roll {
+.${cls.scoreTextRoll} {
   font-size: var(--score-text-roll-font-size);
   font-weight: var(--score-text-roll-font-weight);
 }
 
-.score-text--total-provisional,
-.score-text--total-final {
+.${cls.scoreTextTotalProvisional},
+.${cls.scoreTextTotalFinal} {
   font-size: var(--score-total-font-size);
   font-weight: var(--score-total-font-weight);
 }
 
-.score-text--total-provisional {
+.${cls.scoreTextTotalProvisional} {
   fill: var(--border);
 }
 
-.score-text--error {
+.${cls.scoreTextError} {
   fill: var(--surface);
   font-size: var(--score-text-error-font-size);
   font-weight: var(--score-text-error-font-weight);
 }
 
-.score-text-obscured {
+.${cls.scoreTextObscured} {
   fill: transparent;
 }
 
-.score-background--surface {
+.${cls.scoreBackgroundSurface} {
   fill: var(--surface);
 }
 
-.score-background--label {
+.${cls.scoreBackgroundLabel} {
   fill: var(--bg);
 }
 
-.score-background--invalid {
+.${cls.scoreBackgroundInvalid} {
   fill: var(--danger);
 }
 
-.score-error-panel {
+.${cls.scoreErrorPanel} {
   fill: var(--danger);
   stroke: none;
 }
 
-.score-error-frame,
-.score-grid-lines {
+.${cls.scoreErrorFrame},
+.${cls.scoreGridLines} {
   fill: none;
   stroke: var(--border);
   stroke-width: var(--score-grid-lines-stroke-width);
 }
 
-.score-error-highlight,
-.score-highlight-bottom {
+.${cls.scoreErrorHighlight},
+.${cls.scoreHighlightBottom} {
   fill: none;
-  stroke: var(--series-color, var(--border));
+  stroke: var(${vars.seriesColor}, var(--border));
   stroke-width: var(--score-highlight-bottom-stroke-width);
 }
 
-.score-grid-lines,
-.score-highlight-bottom {
+.${cls.scoreGridLines},
+.${cls.scoreHighlightBottom} {
   stroke-linecap: square;
   stroke-linejoin: miter;
   pointer-events: none;
 }
 
-.category-no_pending {
+.${cls.categoryNoPending} {
   --category-color: var(--cat-no-pending);
   --category-edge: var(--chart-edge-no-pending);
 }
 
-.category-spare_pending {
+.${cls.categorySparePending} {
   --category-color: var(--cat-spare-pending);
   --category-edge: var(--chart-edge-spare-pending);
 }
 
-.category-strike_pending {
+.${cls.categoryStrikePending} {
   --category-color: var(--cat-strike-pending);
   --category-edge: var(--chart-edge-strike-pending);
 }
 
-.category-double_strike_pending {
+.${cls.categoryDoubleStrikePending} {
   --category-color: var(--cat-double-strike-pending);
   --category-edge: var(--chart-edge-double-strike-pending);
 }
 
-.category-mid_no_carry {
+.${cls.categoryMidNoCarry} {
   --category-color: var(--cat-mid-no-carry);
   --category-edge: var(--chart-edge-mid-no-carry);
 }
 
-.category-mid_carry {
+.${cls.categoryMidCarry} {
   --category-color: var(--cat-mid-carry);
   --category-edge: var(--chart-edge-mid-carry);
 }
 
-.major-y-grid {
+.${cls.majorYGrid} {
   fill: none;
   stroke: var(--border-subtle);
   stroke-width: var(--major-y-grid-stroke-width);
 }
 
-.plot-frame, .plot-frame-ticks {
+.${cls.plotFrame}, .${cls.plotFrameTicks} {
   fill: none;
   stroke: var(--ink-subtle);
   stroke-width: var(--plot-frame-stroke-width);
 }
 
-.panel-axis {
+.${cls.panelAxis} {
   stroke: var(--category-color);
 }
 
-.panel-axis.plot-frame {
+.${cls.panelAxis}.${cls.plotFrame} {
   stroke-width: var(--panel-axis-plot-frame-stroke-width);
 }
 
-.frame-brackets, .frame-bracket {
+.${cls.frameBrackets}, .${cls.frameBracket} {
   fill: none;
   stroke: var(--ink-subtle);
 }
 
-.chart-title {
+.${cls.chartTitle} {
   text-anchor: middle;
   fill: var(--ink);
   font-size: var(--chart-title-font-size);
   font-weight: var(--chart-title-font-weight);
 }
 
-.chart-title-count {
+.${cls.chartTitleCount} {
   font-weight: var(--chart-title-count-font-weight);
 }
 
-.x-axis-labels text, .frame-bracket-label {
+.${cls.xAxisLabels} text, .${cls.frameBracketLabel} {
   text-anchor: middle;
   fill: var(--ink);
   font-size: var(--x-axis-labels-text-font-size);
 }
 
-.y-axis-labels text, .left-y-labels text, .right-y-labels text {
+.${cls.yAxisLabels} text, .${cls.leftYLabels} text, .${cls.rightYLabels} text {
   text-anchor: end;
   fill: var(--ink);
   font-size: var(--y-axis-labels-text-font-size);
 }
 
-.right-y-labels text {
+.${cls.rightYLabels} text {
   text-anchor: start;
 }
 
-.chart-legend-marker, .panel-entry-marker {
+.${cls.chartLegendMarker}, .${cls.panelEntryMarker} {
   fill: var(--category-color);
 }
 
-.chart-legend-marker.chart-node-end {
+.${cls.chartLegendMarker}.${cls.chartNodeEnd} {
   r: var(--legend-end-radius);
 }
 
-.chart-legend-marker.chart-node-mid {
+.${cls.chartLegendMarker}.${cls.chartNodeMid} {
   r: var(--legend-mid-radius);
 }
 
-.chart-legend-label {
+.${cls.chartLegendLabel} {
   fill: var(--ink);
   font-size: var(--chart-legend-label-font-size);
 }
 
-.chart-round-stroke {
+.${cls.chartRoundStroke} {
   fill: none;
   stroke-linecap: round;
 }
 
-.chart-node, .chart-ghost, .panel-source-node {
+.${cls.chartNode}, .${cls.chartGhost}, .${cls.panelSourceNode} {
   stroke: var(--category-color);
 }
 
-.chart-ghost-inner {
+.${cls.chartGhostInner} {
   stroke: var(--surface);
 }
 
-.graph-marker.chart-node-end {
+.${cls.graphMarker}.${cls.chartNodeEnd} {
   stroke-width: var(--graph-end-marker-stroke-width);
 }
 
-.graph-marker.chart-node-mid {
+.${cls.graphMarker}.${cls.chartNodeMid} {
   stroke-width: var(--graph-mid-marker-stroke-width);
 }
 
-.graph-marker.chart-ghost {
+.${cls.graphMarker}.${cls.chartGhost} {
   stroke-width: var(--graph-ghost-stroke-width);
 }
 
-.graph-marker.chart-ghost-inner {
+.${cls.graphMarker}.${cls.chartGhostInner} {
   stroke-width: var(--graph-ghost-inner-stroke-width);
 }
 
-.panel-marker.chart-node-end {
+.${cls.panelMarker}.${cls.chartNodeEnd} {
   stroke-width: var(--panel-end-marker-stroke-width);
 }
 
-.panel-marker.chart-node-mid, .panel-source-node.chart-node-mid {
+.${cls.panelMarker}.${cls.chartNodeMid}, .${cls.panelSourceNode}.${cls.chartNodeMid} {
   stroke-width: var(--panel-mid-marker-stroke-width);
 }
 
-.panel-source-node.chart-node-end, .panel-marker.chart-ghost {
+.${cls.panelSourceNode}.${cls.chartNodeEnd}, .${cls.panelMarker}.${cls.chartGhost} {
   stroke-width: var(--panel-source-end-marker-stroke-width);
 }
 
-.panel-marker.chart-ghost-inner {
+.${cls.panelMarker}.${cls.chartGhostInner} {
   stroke-width: var(--panel-ghost-inner-stroke-width);
 }
 
-.graph-edges {
+.${cls.graphEdges} {
   fill: none;
   stroke: var(--chart-edge);
   stroke-width: var(--graph-edges-stroke-width);
   stroke-linecap: butt;
 }
 
-.panel-edges {
+.${cls.panelEdges} {
   fill: var(--category-edge);
   fill-rule: nonzero;
   stroke: none;
 }
 
-.panel-background {
+.${cls.panelBackground} {
   fill: var(--surface);
   stroke: none;
 }
 
-.chart-highlight-line, .chart-highlight-dot {
-  stroke: var(--series-color, var(--chart-highlight));
+.${cls.chartHighlightLine}, .${cls.chartHighlightDot} {
+  stroke: var(${vars.seriesColor}, var(--chart-highlight));
 }
 
-.chart-highlight-line {
+.${cls.chartHighlightLine} {
   stroke-width: var(--chart-highlight-line-stroke-width);
   stroke-linejoin: round;
 }
 
-.chart-highlight-dot {
+.${cls.chartHighlightDot} {
   stroke-width: var(--chart-highlight-dot-stroke-width);
 }
 
-.chart-highlight-halo {
+.${cls.chartHighlightHalo} {
   stroke: var(--surface);
   stroke-opacity: var(--chart-highlight-halo-stroke-opacity);
 }
 
-.chart-highlight-line.chart-highlight-halo {
+.${cls.chartHighlightLine}.${cls.chartHighlightHalo} {
   stroke-width: var(--highlight-line-halo-stroke-width);
 }
 
-.chart-highlight-dot.chart-highlight-halo {
+.${cls.chartHighlightDot}.${cls.chartHighlightHalo} {
   stroke-width: var(--highlight-dot-halo-stroke-width);
 }
 
-.chart-comparison-root {
+.${cls.chartComparisonRoot} {
   isolation: isolate;
 }
 
-.chart-comparison-colors {
+.${cls.chartComparisonColors} {
   isolation: isolate;
   mix-blend-mode: multiply;
 }
 
-.chart-comparison-series {
+.${cls.chartComparisonSeries} {
   opacity: var(--chart-comparison-series-opacity);
 }
+`;

@@ -1,11 +1,13 @@
+import { css } from "./css";
+import { cls } from "./names";
+
+export const layoutCss = css`
 :root {
   --app-width-units: 1440;
   --views-gap-units: 20;
   --app-width: calc(var(--app-width-units) * 1px);
   --views-gap: calc(var(--views-gap-units) * 1px);
   --app-font-family: "Google Sans Flex", sans-serif;
-  --tooltip-hit-radius: 18;
-  --tooltip-margin: 12;
   --body-padding: 16px;
   --topbar-margin-bottom: 12px;
   --tab-row-gap: 2px;
@@ -62,6 +64,8 @@
   --legend-end-radius: 7px;
   --legend-mid-radius: 5px;
   --chart-legend-label-font-size: 14px;
+  /* Thin, because the state graph has almost 200,000 edge segments. */
+  --graph-edges-stroke-width: 0.5;
   --graph-end-marker-stroke-width: 4;
   --graph-mid-marker-stroke-width: 2;
   --graph-ghost-stroke-width: 3;
@@ -107,11 +111,11 @@
 }
 
 @media (max-width: 520px) {
-  .tab-row {
+  .${cls.tabRow} {
     flex-wrap: wrap;
   }
 
-  .topbar-toggles {
+  .${cls.topbarToggles} {
     order: -1;
     width: 100%;
     margin-left: 0;
@@ -134,3 +138,4 @@
     --input-clear-font-size: 16px;
   }
 }
+`;

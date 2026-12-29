@@ -2,32 +2,30 @@
  * The tooltip of a view: follows the pointer over the SVG and describes the nearest
  * highlighted node.
  */
-import { clientToSvg, nearestTarget, placeTooltip } from "../../presentation/presentation/frame_panel/interaction";
+import {
+  TOOLTIP_HIT_RADIUS,
+  TOOLTIP_MARGIN,
+  clientToSvg,
+  nearestTarget,
+  placeTooltip,
+} from "../../presentation/presentation/frame_panel/interaction";
 import type { Point } from "../../presentation/presentation/graph";
 import type { TooltipContent, TooltipTarget } from "../../presentation/presentation/tooltip";
+import { classes, cls, vars } from "../../styles/names";
 
-const TOOLTIP_CLASS = "graph-tooltip";
-const VISIBLE_CLASS = "is-visible";
-const TARGET_CLASS = "has-tooltip-target";
 
-export interface TooltipOptions {
-  /** View box of the SVG, to translate pointer positions into SVG coordinates. */
-  readonly viewBox: readonly [x: number, y: number, width: number, height: number];
-  /** How close (in SVG units) the pointer has to be to a node. */
-  readonly hitRadius: number;
-  /** Distance (in CSS pixels) between pointer and tooltip. */
-  readonly margin: number;
-}
+/** View box of an SVG, to translate pointer positions into its coordinates. */
+export type ViewBox = readonly [x: number, y: number, width: number, height: number];
 
 function fillTooltip(tooltip: HTMLElement, content: TooltipContent): void {
   const document = tooltip.ownerDocument;
   const title = document.createElement("div");
-  title.setAttribute("class", "graph-tooltip-title");
+  title.setAttribute("class", cls.graphTooltipTitle);
   title.textContent = content.title;
   const rows = content.rows.map(([label, value]) => {
     const row = document.createElement("div");
     const name = document.createElement("span");
-    name.setAttribute("class", "graph-tooltip-label");
+    name.setAttribute("class", cls.graphTooltipLabel);
     name.textContent = `${label}:`;
     const text = document.createElement("span");
     text.textContent = ` ${value}`;
@@ -50,7 +48,7 @@ export class TooltipLayer {
     private readonly wrap: HTMLElement,
     private readonly svg: SVGElement,
     private readonly tooltip: HTMLElement,
-    private readonly options: TooltipOptions,
+    private readonly viewBox: ViewBox,
   ) {
     this.svgClass = svg.getAttribute("class") ?? "";
     const onPointer = (event: Event): void => {
@@ -92,8 +90,8 @@ export class TooltipLayer {
   private update(): void {
     const pointer = this.pointer;
     if (!pointer) return;
-    const svgPoint = clientToSvg(pointer, this.svg.getBoundingClientRect(), this.options.viewBox);
-    const index = nearestTarget(this.targets, svgPoint, this.options.hitRadius);
+    const svgPoint = clientToSvg(pointer, this.svg.getBoundingClientRect(), this.viewBox);
+    const index = nearestTarget(this.targets, svgPoint, TOOLTIP_HIT_RADIUS);
     if (index === null) {
       this.hide();
       return;
@@ -103,22 +101,22 @@ export class TooltipLayer {
       this.shown = index;
     }
     this.visible = true;
-    this.svg.setAttribute("class", `${this.svgClass} ${TARGET_CLASS}`);
-    this.tooltip.setAttribute("class", `${TOOLTIP_CLASS} ${VISIBLE_CLASS}`);
+    this.svg.setAttribute("class", classes(this.svgClass, cls.hasTooltipTarget));
+    this.tooltip.setAttribute("class", classes(cls.graphTooltip, cls.isVisible));
 
     const box = this.wrap.getBoundingClientRect();
     const [left, top] = placeTooltip(
       [pointer[0] - box.left, pointer[1] - box.top],
       { width: this.tooltip.offsetWidth, height: this.tooltip.offsetHeight },
       box,
-      this.options.margin,
+      TOOLTIP_MARGIN,
     );
-    this.tooltip.setAttribute("style", `--tooltip-left: ${left}; --tooltip-top: ${top};`);
+    this.tooltip.setAttribute("style", `${vars.tooltipLeft}: ${left}; ${vars.tooltipTop}: ${top};`);
   }
 
   private hide(): void {
     this.visible = false;
-    this.tooltip.setAttribute("class", TOOLTIP_CLASS);
+    this.tooltip.setAttribute("class", cls.graphTooltip);
     this.svg.setAttribute("class", this.svgClass);
   }
 }

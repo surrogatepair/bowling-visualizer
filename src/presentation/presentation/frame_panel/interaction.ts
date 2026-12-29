@@ -5,6 +5,12 @@
 import type { Point } from "../graph";
 import type { TooltipTarget } from "../tooltip";
 
+/** How close the pointer has to be to a node to select it, in SVG units. */
+export const TOOLTIP_HIT_RADIUS = 18;
+
+/** Distance between the pointer and its tooltip, in CSS pixels. */
+export const TOOLTIP_MARGIN = 12;
+
 /**
  * Index of the target closest to `pointer`, provided it lies within `radius`. When
  * several targets are equally close the last one wins.

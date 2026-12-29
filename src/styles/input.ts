@@ -1,17 +1,21 @@
-.input-row {
+import { css } from "./css";
+import { cls } from "./names";
+
+export const inputCss = css`
+.${cls.inputRow} {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--input-row-gap);
 }
 
-.input-wrap {
+.${cls.inputWrap} {
   position: relative;
   flex: 1;
   display: flex;
 }
 
-.input-row textarea {
+.${cls.inputRow} textarea {
   flex: 1;
   min-width: 0;
   height: var(--roll-input-height);
@@ -28,17 +32,17 @@
   overflow-x: auto;
 }
 
-.input-row textarea.is-comparing {
+.${cls.inputRow} textarea.${cls.isComparing} {
   height: var(--comparison-input-height);
 }
 
-.input-row textarea:focus {
+.${cls.inputRow} textarea:focus {
   outline: none;
   border-color: var(--ink);
   box-shadow: var(--roll-input-focus-box-shadow);
 }
 
-.input-clear {
+.${cls.inputClear} {
   position: absolute;
   top: var(--input-clear-top);
   right: var(--input-clear-right);
@@ -58,12 +62,12 @@
   cursor: pointer;
 }
 
-.input-clear:hover {
+.${cls.inputClear}:hover {
   background: var(--border);
   color: var(--ink);
 }
 
-.copy-link {
+.${cls.copyLink} {
   flex: 0 0 auto;
   padding: var(--copy-link-padding);
   border: var(--copy-link-border);
@@ -75,32 +79,32 @@
   white-space: nowrap;
 }
 
-.copy-link:hover {
+.${cls.copyLink}:hover {
   background: var(--border-subtle);
 }
 
-.copy-link:active {
+.${cls.copyLink}:active {
   background: var(--border);
 }
 
-.copy-link.copied {
+.${cls.copyLink}.${cls.copied} {
   background: var(--ink);
   color: var(--surface);
   border-color: var(--ink);
 }
 
-.sample-row {
+.${cls.sampleRow} {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sample-row-gap);
   margin-top: var(--sample-row-margin-top);
 }
 
-.sample-row[hidden] {
+.${cls.sampleRow}[hidden] {
   display: none;
 }
 
-.sample-button {
+.${cls.sampleButton} {
   padding: var(--sample-button-padding);
   border: var(--sample-button-border);
   background: var(--surface);
@@ -110,28 +114,28 @@
   cursor: pointer;
 }
 
-.sample-button:hover {
+.${cls.sampleButton}:hover {
   background: var(--border-subtle);
   border-color: var(--ink);
   color: var(--ink);
 }
 
-.sample-button:active {
+.${cls.sampleButton}:active {
   background: var(--border-subtle);
 }
 
-.compare-toggle {
+.${cls.compareToggle} {
   margin-left: auto;
 }
 
-.preset-chip[aria-pressed="true"] {
+.${cls.presetChip}[aria-pressed="true"] {
   background: var(--border);
   border-color: var(--ink);
   color: var(--ink);
   font-weight: var(--preset-chip-aria-pressed-true-font-weight);
 }
 
-.status {
+.${cls.status} {
   margin: var(--status-margin);
   min-height: var(--status-min-height);
   width: 100%;
@@ -140,3 +144,4 @@
   color: var(--ink);
   overflow-x: visible;
 }
+`;

@@ -2,6 +2,7 @@
  * Highlighting of games on the frame panels. Each frame of a game is drawn in the
  * panel of the state it started in; identical frames collapse into one trace.
  */
+import { classes, cls, highlightSeriesClass, vars } from "../../../styles/names";
 import { el, type ElementSpec } from "../../render/chart";
 import { dotPath, segmentPath } from "../chart";
 import type { Point } from "../graph";
@@ -83,20 +84,21 @@ export function coverSeries(geometry: FramesGeometry, series: HighlightSeries): 
 }
 
 function highlightPath(className: string, d: string, color: string | null): ElementSpec {
-  return el("path", [["class", `chart-round-stroke ${className}`], ["d", d]], [], color === null ? undefined : [["--series-color", color]]);
+  return el("path", [["class", classes(cls.chartRoundStroke, className)], ["d", d]], [], color === null ? undefined : [[vars.seriesColor, color]]);
 }
 
 /** Halo copies (single-game mode only) followed by the coloured paths. */
 function seriesPaths(line: string, dotGroups: readonly Point[][], color: string, mode: HighlightMode): ElementSpec[] {
   const out: ElementSpec[] = [];
-  const emit = (suffix: string, pathColor: string | null): void => {
-    if (line !== "") out.push(highlightPath(`chart-highlight-line${suffix}`, line, pathColor));
+  const emit = (halo: boolean, pathColor: string | null): void => {
+    const named = (name: string): string => (halo ? classes(name, cls.chartHighlightHalo) : name);
+    if (line !== "") out.push(highlightPath(named(cls.chartHighlightLine), line, pathColor));
     for (const dots of dotGroups) {
-      if (dots.length > 0) out.push(highlightPath(`chart-highlight-dot${suffix}`, dotPath(dots), pathColor));
+      if (dots.length > 0) out.push(highlightPath(named(cls.chartHighlightDot), dotPath(dots), pathColor));
     }
   };
-  if (!mode.comparison) emit(" chart-highlight-halo", null);
-  emit("", color);
+  if (!mode.comparison) emit(true, null);
+  emit(false, color);
   return out;
 }
 
@@ -204,7 +206,7 @@ export function buildPanelHighlights(
           const covered = coverage.merged.get(panelIndex);
           if (covered) paths = mergedPanelPaths(panel, covered, group.color, mode);
         }
-        return el("g", [["class", seriesClass(`highlight-series-${seriesIndex + 1}`, mode)]], paths);
+        return el("g", [["class", seriesClass(highlightSeriesClass(seriesIndex + 1), mode)]], paths);
       })),
     ),
   );

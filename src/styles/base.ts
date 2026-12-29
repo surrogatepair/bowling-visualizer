@@ -1,3 +1,7 @@
+import { css } from "./css";
+import { cls, ids } from "./names";
+
+export const baseCss = css`
 :root {
   font-family: var(--app-font-family);
   font-variant-numeric: tabular-nums;
@@ -10,13 +14,13 @@ body {
   font-family: var(--app-font-family);
 }
 
-#app {
+#${ids.app} {
   max-width: var(--app-width);
   margin: 0 auto;
   font-family: var(--app-font-family);
 }
 
-#app:has(.views.is-horizontal) {
+#${ids.app}:has(.${cls.views}.${cls.isHorizontal}) {
   max-width: calc(var(--app-width) * 2 + var(--views-gap));
 }
 
@@ -24,7 +28,7 @@ svg, svg text {
   font-family: var(--app-font-family);
 }
 
-.visually-hidden {
+.${cls.visuallyHidden} {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -35,3 +39,4 @@ svg, svg text {
   white-space: nowrap;
   border: 0;
 }
+`;

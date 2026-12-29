@@ -8,7 +8,6 @@ import { SCORING_RULES, type ScoreGraph, type ScoringRule } from "../../core/sco
 import { buildGraph } from "../../core/scoring/graph/walker";
 import {
   COMPARISON_PRESETS,
-  PRESET_COLORS,
   findPreset,
   isGame,
   isPresetActive,
@@ -17,9 +16,7 @@ import {
   resumeComparison,
   togglePreset,
   type GameEntry,
-  type PresetColor,
 } from "../../presentation/app/comparison";
-import { parseHexColor } from "../../presentation/app/hex_color";
 import { SAMPLE_RANDOM_COUNT, generateSample } from "../../presentation/app/samples";
 import { buildQuery, parseQuery } from "../../presentation/app/url";
 import { buildFramesScene, computeFramesGeometry, type FramesGeometry } from "../../presentation/presentation/frame_panel/geometry";
@@ -39,6 +36,8 @@ import {
 import { describeRoute, graphTooltipTargets } from "../../presentation/presentation/tooltip";
 import { el, type ElementSpec } from "../../presentation/render/chart";
 import { stylesheet } from "../../styles";
+import { cls, vars } from "../../styles/names";
+import { DEFAULT_SERIES_COLOR } from "../../styles/palette";
 import { createElement, replaceChildren, updateElement } from "../view/dom";
 import { VIEW_LAYOUTS, mountShell, type Shell, type ViewLayout } from "../view/shell";
 import { TooltipLayer } from "../view/tooltip";
@@ -50,7 +49,6 @@ import {
   readStored,
   replaceText,
   replaceUrl,
-  rootProperty,
   urlWithQuery,
   writeStored,
 } from "./browser";
@@ -100,8 +98,7 @@ function singleLine(text: string): string {
 
 export class Controller {
   private readonly shell: Shell;
-  private readonly defaultColor: string;
-  private readonly presetColors: ReadonlyMap<PresetColor, string>;
+  private readonly defaultColor = DEFAULT_SERIES_COLOR;
   private readonly slots = new Map<ScoringRule, ViewSlot>();
 
   private view: ScoringRule;
@@ -124,8 +121,6 @@ export class Controller {
 
   constructor() {
     const root = prepareDocument(stylesheet());
-    this.defaultColor = this.requireColor("--chart-highlight");
-    this.presetColors = new Map(PRESET_COLORS.map((name) => [name, this.requireColor(name)]));
     this.shell = mountShell(document, root);
 
     const initial = parseQuery(window.location.search, this.defaultColor);
@@ -140,14 +135,6 @@ export class Controller {
     this.render();
     this.scheduleUrl();
   }
-
-  private requireColor(name: string): string {
-    const color = parseHexColor(rootProperty(name));
-    if (color === null) throw new Error(`CSS property ${name} must be a six-digit hex color`);
-    return color;
-  }
-
-  private readonly palette = (name: PresetColor): string => this.presetColors.get(name)!;
 
   // ---------------------------------------------------------------- events
 
@@ -297,7 +284,7 @@ export class Controller {
   private applyPreset(id: string): void {
     const preset = findPreset(id);
     if (!preset || !this.comparing) return;
-    this.replace(togglePreset(preset, this.text, this.palette));
+    this.replace(togglePreset(preset, this.text));
   }
 
   /** Replaces the input with text the app supplies, in a way the browser can undo. */
@@ -324,7 +311,7 @@ export class Controller {
     const button = this.shell.copyButton;
     window.clearTimeout(this.copyTimer);
     button.textContent = copied === null ? COPY_LABEL.idle : copied ? COPY_LABEL.copied : COPY_LABEL.failed;
-    button.classList.toggle("copied", copied === true);
+    button.classList.toggle(cls.copied, copied === true);
     if (copied !== null) this.copyTimer = window.setTimeout(() => this.showCopyFeedback(null), COPY_FEEDBACK_MS);
   }
 
@@ -360,8 +347,8 @@ export class Controller {
     press(shell.notationButtons, this.notation);
     press(shell.layoutButtons, this.layout);
 
-    shell.views.classList.toggle("is-horizontal", this.layout === "horizontal");
-    shell.input.classList.toggle("is-comparing", this.comparing);
+    shell.views.classList.toggle(cls.isHorizontal, this.layout === "horizontal");
+    shell.input.classList.toggle(cls.isComparing, this.comparing);
     shell.sampleRow.toggleAttribute("hidden", this.comparing);
     shell.presetRow.toggleAttribute("hidden", !this.comparing);
     for (const preset of COMPARISON_PRESETS) {
@@ -407,30 +394,26 @@ export class Controller {
     const graphGeometry = computeGraphGeometry(graph, createGraphLayout(rule));
     const framesGeometry = computeFramesGeometry(rule);
 
-    const tooltipOptions = {
-      hitRadius: Number(rootProperty("--tooltip-hit-radius")),
-      margin: Number(rootProperty("--tooltip-margin")),
-    };
     // Both scenes are built before either is attached, so a failure leaves no half view behind.
     const build = (marker: string, spec: ElementSpec): { slot: HTMLElement; tooltip: TooltipLayer } => {
       const slot = document.createElement("div");
       const wrap = document.createElement("div");
-      wrap.setAttribute("class", "responsive-svg-wrap");
+      wrap.setAttribute("class", cls.responsiveSvgWrap);
       wrap.setAttribute(marker, RENDERER_MARKER);
-      wrap.style.setProperty("--svg-width", String(GRAPH_SVG_WIDTH));
-      wrap.style.setProperty("--svg-height", String(GRAPH_SVG_HEIGHT));
+      wrap.style.setProperty(vars.svgWidth, String(GRAPH_SVG_WIDTH));
+      wrap.style.setProperty(vars.svgHeight, String(GRAPH_SVG_HEIGHT));
       const scene = createElement(document, spec) as SVGElement;
       const tooltip = document.createElement("div");
-      tooltip.setAttribute("class", "graph-tooltip");
+      tooltip.setAttribute("class", cls.graphTooltip);
       wrap.append(scene, tooltip);
       slot.appendChild(wrap);
       const [x = 0, y = 0, width = 0, height = 0] = (scene.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
-      return { slot, tooltip: new TooltipLayer(wrap, scene, tooltip, { viewBox: [x, y, width, height], ...tooltipOptions }) };
+      return { slot, tooltip: new TooltipLayer(wrap, scene, tooltip, [x, y, width, height]) };
     };
     const graphView = build("data-bowling-renderer", buildGraphScene(graphGeometry));
     const framesView = build("data-bowling-frame-renderer", buildFramesScene(framesGeometry));
     const graphRoutes = document.createElement("div");
-    graphRoutes.setAttribute("class", "visually-hidden");
+    graphRoutes.setAttribute("class", cls.visuallyHidden);
     graphView.slot.appendChild(graphRoutes);
     this.shell.graphHost.appendChild(graphView.slot);
     this.shell.framesHost.appendChild(framesView.slot);
@@ -441,8 +424,8 @@ export class Controller {
       framesGeometry,
       graphSlot: graphView.slot,
       framesSlot: framesView.slot,
-      graphHighlights: graphView.slot.querySelector("g.highlights")!,
-      panelHighlights: Array.from(framesView.slot.querySelectorAll("g.highlight")),
+      graphHighlights: graphView.slot.querySelector(`g.${cls.highlights}`)!,
+      panelHighlights: Array.from(framesView.slot.querySelectorAll(`g.${cls.highlight}`)),
       graphTooltip: graphView.tooltip,
       framesTooltip: framesView.tooltip,
       graphRoutes,
@@ -468,12 +451,12 @@ export class Controller {
     // Traces are only drawn in the blended comparison style when there are several of them.
     const mode: HighlightMode = { comparison: entries.filter((entry) => entry.rolls.length > 0).length > 1 };
 
-    active.graphHighlights.setAttribute("class", rootClass("highlights", mode));
+    active.graphHighlights.setAttribute("class", rootClass(cls.highlights, mode));
     replaceChildren(document, active.graphHighlights, buildGraphHighlights(active.graphGeometry, series, mode));
     const coverages = series.map((item) => coverSeries(active.framesGeometry, item));
     const panels = buildPanelHighlights(active.framesGeometry, series, coverages, mode);
     active.panelHighlights.forEach((element, index) => {
-      element.setAttribute("class", rootClass("highlight", mode));
+      element.setAttribute("class", rootClass(cls.highlight, mode));
       replaceChildren(document, element, panels[index]!);
     });
 

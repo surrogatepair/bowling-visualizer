@@ -1,10 +1,15 @@
+import { css } from "./css";
+import { cls } from "./names";
+import { DEFAULT_SERIES_COLOR } from "./palette";
+
+export const themeCss = css`
 /*
  * The palette. The state graph and the frame panels are drawn for a white ground, so
  * their container always gets the light values; the dark theme below changes the page
  * around them and the score sheet.
  */
 :root,
-.responsive-svg-wrap {
+.${cls.responsiveSvgWrap} {
   --ink: oklch(0 0 0);
   --tooltip-bg: oklch(0.2 0 0);
   --ink-subtle: oklch(0.5 0 0);
@@ -16,16 +21,7 @@
 
   --danger: oklch(0.5 0.2 25);
 
-  --chart-highlight: #dc2626;
-  --preset-spare-start: #e5179a;
-  --preset-strike-start: #11a8d4;
-  --preset-perfect: #f59e0b;
-  --preset-all-spare: #16a34a;
-  --preset-all-open: #7c3aed;
-  --preset-tap-band: #7dd3fc;
-  --preset-tap-first: #15803d;
-  --preset-tap-tenth: #ea580c;
-  --preset-tap-299: #dc2626;
+  --chart-highlight: ${DEFAULT_SERIES_COLOR};
 
   --cat-no-pending: #0072b2;
   --cat-spare-pending: #e69f00;
@@ -52,7 +48,7 @@
   color-scheme: light dark;
 }
 
-.responsive-svg-wrap {
+.${cls.responsiveSvgWrap} {
   color-scheme: light;
 }
 
@@ -68,3 +64,4 @@
     --danger: oklch(0.68 0.19 25);
   }
 }
+`;

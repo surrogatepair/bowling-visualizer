@@ -1,8 +1,12 @@
-.topbar {
+import { css } from "./css";
+import { cls } from "./names";
+
+export const topbarCss = css`
+.${cls.topbar} {
   margin-bottom: var(--topbar-margin-bottom);
 }
 
-.tab-row {
+.${cls.tabRow} {
   display: flex;
   align-items: flex-end;
   gap: var(--tab-row-gap);
@@ -11,13 +15,13 @@
   reading-flow: flex-visual;
 }
 
-.tabs {
+.${cls.tabs} {
   display: flex;
   align-items: flex-end;
   gap: var(--tabs-gap);
 }
 
-.tab {
+.${cls.tab} {
   background: transparent;
   border: 0;
   padding: var(--tab-padding);
@@ -27,12 +31,12 @@
   cursor: pointer;
 }
 
-.tab:hover {
+.${cls.tab}:hover {
   background: var(--border-subtle);
   color: var(--ink);
 }
 
-.tab[aria-selected="true"] {
+.${cls.tab}[aria-selected="true"] {
   background: var(--surface);
   color: var(--ink);
   border: var(--tab-selected-border);
@@ -41,7 +45,7 @@
   font-weight: var(--tab-selected-font-weight);
 }
 
-.topbar-toggles {
+.${cls.topbarToggles} {
   display: flex;
   align-items: center;
   gap: var(--topbar-toggles-gap);
@@ -50,25 +54,25 @@
   padding-bottom: var(--topbar-toggles-padding-bottom);
 }
 
-.toggle-group {
+.${cls.toggleGroup} {
   display: inline-flex;
   align-items: center;
   gap: var(--toggle-group-gap);
 }
 
-.toggle-label {
+.${cls.toggleLabel} {
   font-size: var(--toggle-label-font-size);
   font-weight: var(--toggle-label-font-weight);
   color: var(--ink-subtle);
   white-space: nowrap;
 }
 
-.seg-toggle {
+.${cls.segToggle} {
   display: inline-flex;
   border: var(--seg-toggle-border);
 }
 
-.seg-button {
+.${cls.segButton} {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,37 +87,38 @@
   cursor: pointer;
 }
 
-.seg-button--icon {
+.${cls.segButtonIcon} {
   width: var(--seg-button-size);
   font-size: var(--seg-button-icon-font-size);
 }
 
-.seg-button--text {
+.${cls.segButtonText} {
   padding: var(--seg-button-text-padding);
   font-size: var(--seg-button-text-font-size);
 }
 
-.seg-button + .seg-button {
+.${cls.segButton} + .${cls.segButton} {
   border-left: var(--seg-button-seg-button-border-left);
 }
 
-.seg-button:not([aria-pressed="true"]):hover {
+.${cls.segButton}:not([aria-pressed="true"]):hover {
   background: var(--border-subtle);
   color: var(--ink);
 }
 
-.seg-button[aria-pressed="true"] {
+.${cls.segButton}[aria-pressed="true"] {
   background: var(--border);
   color: var(--ink);
   font-weight: var(--seg-button-aria-pressed-true-font-weight);
 }
 
-.tab:focus-visible, .seg-button:focus-visible, .sample-button:focus-visible, .copy-link:focus-visible, .input-clear:focus-visible {
+.${cls.tab}:focus-visible, .${cls.segButton}:focus-visible, .${cls.sampleButton}:focus-visible, .${cls.copyLink}:focus-visible, .${cls.inputClear}:focus-visible {
   outline: var(--control-focus-outline);
   outline-offset: var(--control-focus-outline-offset);
 }
 
-.seg-button:focus-visible {
+.${cls.segButton}:focus-visible {
   position: relative;
   z-index: 1;
 }
+`;

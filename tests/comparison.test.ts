@@ -7,11 +7,9 @@ import {
   parseGameLine,
   resumeComparison,
   togglePreset,
-  type PresetColor,
 } from "../src/presentation/app/comparison";
 import { formatRolls } from "../src/presentation/app/notation_text";
-
-const palette = (name: PresetColor): string => `#${name.length.toString(16).padStart(6, "0")}`;
+import { PRESET_COLOR } from "../src/styles/palette";
 
 describe("parseGameLine", () => {
   it("takes a trailing #rrggbb as the colour of the game", () => {
@@ -56,26 +54,26 @@ describe("presets", () => {
   });
 
   it("are added to the input and removed again", () => {
-    const added = togglePreset(perfect, "9/", palette);
-    expect(added).toBe(`9/\nX X X X X X X X X XXX ${palette("--preset-perfect")}`);
+    const added = togglePreset(perfect, "9/");
+    expect(added).toBe(`9/\nX X X X X X X X X XXX ${PRESET_COLOR.perfect}`);
     expect(isPresetActive(perfect, parseComparisonInput(added))).toBe(true);
-    expect(togglePreset(perfect, added, palette)).toBe("9/");
+    expect(togglePreset(perfect, added)).toBe("9/");
   });
 
   it("recognise their games regardless of spelling and colour", () => {
     const entries = parseComparisonInput("xxxxxxxxxxxx #123456");
     expect(isPresetActive(perfect, entries)).toBe(true);
-    expect(togglePreset(perfect, "xxxxxxxxxxxx #123456\n 9/ ", palette)).toBe("9/");
+    expect(togglePreset(perfect, "xxxxxxxxxxxx #123456\n 9/ ")).toBe("9/");
   });
 
   it("tidy the lines they keep", () => {
-    const text = togglePreset(perfect, "  X   #FF0000  \n\n#123456\n\tabc", palette);
+    const text = togglePreset(perfect, "  X   #FF0000  \n\n#123456\n\tabc");
     expect(text.split("\n").slice(0, 2)).toEqual(["X   #FF0000", "abc"]);
   });
 
   it("bring their companions along", () => {
     const tapSave = findPreset("tap-save")!;
-    const entries = parseComparisonInput(togglePreset(tapSave, "", palette));
+    const entries = parseComparisonInput(togglePreset(tapSave, ""));
     for (const id of [tapSave.id, ...tapSave.companions]) expect(isPresetActive(findPreset(id)!, entries)).toBe(true);
   });
 });
